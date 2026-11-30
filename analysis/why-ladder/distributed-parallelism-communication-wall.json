@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:distributed-parallelism-communication-wall",
+  "title": "Multi-GPU Parallelism: Data/Tensor Sharding & Collective Communication",
+  "kind": "course_concept",
+  "provenance": {
+    "source": "raw-material/lecture_07.py",
+    "sha256": "7cdec6c6e2b78afd667c98e2826efea637bb076cd926c45b4f404b0528c42e60",
+    "inspection_scope": "selected_sections_read"
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false,
+  "why_ladder": {
+    "what_changed": "Orchestrate multi-GPU training across Data, ZeRO/FSDP, Tensor, and Pipeline parallelism using bandwidth-matched collectives (all_reduce, reduce_scatter, all_gather) overlapped with compute.",
+    "why_it_helps": "Sharding optimizer states and weights fits giant models across devices, while overlapping collective communication with matrix compute hides interconnect transfer latency.",
+    "why_that_matters": "Confronts the waiting_or_movement interconnect wall ('compute is far from data') when scaling beyond a single GPU's memory and FLOPs.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Splitting a huge puzzle across eight tables speeds up assembly only if workers spend more time snapping pieces together than walking pieces back and forth between tables.",
+    "disproof_test": "If placing tensor-parallel splits across slow inter-node links scaled linearly with GPU count without communication stalls, interconnect bandwidth would not bound parallelism strategy."
+  },
+  "mml": {
+    "question_and_purpose": "Why does adding twice as many graphics chips rarely make training twice as fast unless you split the work carefully?",
+    "everyday_words": [
+      "split",
+      "link",
+      "send",
+      "wait",
+      "overlap"
+    ],
+    "layer_1_plain_answer": "Splitting one giant model across many chips forces them to send partial answers over links between chips. Slow links make fast chips sit and wait. Good parallel designs place heavy chatter on fast local links, split memory across chips, and overlap sending old results while computing new ones.",
+    "answer_changing_condition": "If each chip trains on huge independent batches with very rare syncing, link speed matters far less and scaling stays nearly linear.",
+    "familiar_situation": "Eight painters finish a house fast when each paints one whole room, but slow down if all eight share one paint bucket across the yard.",
+    "what_analogy_does_not_preserve": "Painters work independently until done, whereas synchronous gradient steps require exact mathematical collective reductions (all-reduce / reduce-scatter) every iteration.",
+    "transfer": {
+      "unfamiliar_puzzle": "An engineer puts Tensor Parallelism across two separate servers connected by slow Ethernet instead of inside one NVLink server, and training slows down 4x. Why?",
+      "same_mechanism_note": "Tensor Parallelism requires high-frequency all-reduce synchronization inside every transformer layer; running it across slow inter-node links makes communication wait dominate layer compute."
+    },
+    "rubric": {
+      "strong": "Identifies that Tensor Parallelism requires per-layer all-reduce traffic that saturates slow inter-node links, and prescribes keeping TP intra-node (NVLink) while using DP/Pipeline across nodes.",
+      "partial": "Notes Ethernet is slower than NVLink, without distinguishing why Tensor Parallelism is far more communication-heavy per layer than Data or Pipeline Parallelism.",
+      "misconception": "Assumes increasing the number of Ethernet-linked GPUs will eventually amortize Tensor Parallel synchronization cost."
+    },
+    "precise_terms": [
+      {
+        "term": "Collective Operations (All-Reduce / Reduce-Scatter)",
+        "plain_meaning": "Structured group syncing rules for combining and sharing partial numbers across chips."
+      },
+      {
+        "term": "Compute-Communication Overlap",
+        "plain_meaning": "Hiding link send time by transferring finished chunks while math units compute the next chunk."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/lecture_07.py (collective_operations, all_reduce, reduce_scatter, data_parallelism, tensor_parallelism: 'compute is far from data')"
+      ],
+      "evidence_boundaries": "Lecture 7 benchmarks torch.distributed collectives and DP/TP tradeoffs; exact scaling efficiency depends on cluster topology (NVLink vs. InfiniBand).",
+      "verification_script": "none"
+    }
+  }
+}

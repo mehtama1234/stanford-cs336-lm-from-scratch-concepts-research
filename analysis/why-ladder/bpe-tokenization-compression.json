@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:bpe-tokenization-compression",
+  "title": "Byte-Pair Encoding (BPE) & Sequence Length vs. Vocabulary Tradeoff",
+  "kind": "course_concept",
+  "provenance": {
+    "source": "raw-material/lecture_01.py",
+    "sha256": "a7d47339eab889679010e926db8beb79f475a0596243f19bb15dbd69223f67e6",
+    "inspection_scope": "selected_sections_read"
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false,
+  "why_ladder": {
+    "what_changed": "Merge the most frequent adjacent byte pairs iteratively into a fixed subword vocabulary (BPE) instead of modeling raw bytes or fixed whole-word dictionaries.",
+    "why_it_helps": "Packing frequent substrings into single tokens shortens sequence length (shrinking quadratic attention cost) while falling back to raw bytes avoids unknown-word out-of-vocabulary failures.",
+    "why_that_matters": "Balances the information representation granularity against the waiting_or_movement quadratic sequence-length cost of self-attention.",
+    "fundamental_limit": "information",
+    "simple_picture": "Assigning one short symbol to common phrases like 'the' or 'ing' lets you fit a whole page on one index card while still spelling rare names letter by letter.",
+    "disproof_test": "If raw UTF-8 byte sequences trained and ran at the same wall-clock cost and accuracy as BPE subwords on equal compute, subword compression would add no value."
+  },
+  "mml": {
+    "question_and_purpose": "Why do language models chop text into medium-sized pieces instead of reading one letter or one whole word at a time?",
+    "everyday_words": [
+      "piece",
+      "short",
+      "rare",
+      "table",
+      "cost"
+    ],
+    "layer_1_plain_answer": "Reading one letter at a time makes every sentence very long, driving up computing cost. Reading whole words needs a giant word table and breaks on rare spellings. Grouping common letter pairs into medium pieces keeps sentences short while still spelling any rare word from smaller pieces.",
+    "answer_changing_condition": "If a model uses byte-level compression layers that dynamically pool letters inside the network, fixed pre-chopped pieces become less necessary.",
+    "familiar_situation": "Court stenographers type common syllables with single chord keys to keep up with speech while spelling unusual names letter by letter.",
+    "what_analogy_does_not_preserve": "Human stenographers understand word boundaries and meaning, whereas frequency-based pair merging can split numbers or foreign scripts awkwardly.",
+    "transfer": {
+      "unfamiliar_puzzle": "A DNA model tries reading raw single base letters over 100,000-letter strands and runs out of memory, yet whole-gene tables fail on mutated genes. What representation balances both?",
+      "same_mechanism_note": "Frequency-merged sub-sequence tokens shorten strand length for attention while preserving exact fallback to single base letters on unseen mutations."
+    },
+    "rubric": {
+      "strong": "Recommends sub-sequence pair merging (BPE-style) to cut sequence length while guaranteeing zero unknown tokens on mutations via base-letter fallback.",
+      "partial": "Suggests fixed 6-letter chunks, missing that fixed non-adaptive chunks misalign across shifted mutations.",
+      "misconception": "Assumes expanding the vocabulary to millions of whole genes solves rare mutations without blowing up the output table."
+    },
+    "precise_terms": [
+      {
+        "term": "Byte-Pair Encoding (BPE)",
+        "plain_meaning": "Repeatedly merging the most common neighboring byte pairs into one medium-sized piece."
+      },
+      {
+        "term": "Compression Ratio (Bytes/Token)",
+        "plain_meaning": "How many raw characters each piece packs to shorten the sentence."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/lecture_01.py (overview, tokenization, BPE algorithm and compression tradeoffs)"
+      ],
+      "evidence_boundaries": "Lecture 1 covers byte/character/word/BPE tradeoffs and implementation from scratch; optimal vocabulary size depends on language script and model scale.",
+      "verification_script": "none"
+    }
+  }
+}
