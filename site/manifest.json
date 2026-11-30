@@ -1,0 +1,14 @@
+{
+  "files": {
+    "experiments.html": "1de5f960af133d98a27dd5440f6b61d319f7ba16fb81a2875b71f72f1f1ccd0c",
+    "index.html": "f2458c8d6e09fa87e0237cae330c52a74e5ec31236ec46e9e4d24a098f852bc4",
+    "packet-arithmetic-intensity-and-roofline.html": "1a78268912204645c5a7281a752bfdef7dcb137a76ebd7643d53901d872df153",
+    "packet-bpe-subword-compression.html": "570466ed44cb75c73b6e91f637718c2b16084a06639fd5d7984fb393e9db08fb",
+    "packet-chinchilla-compute-optimal-scaling.html": "7fc98ee8f8c4cfb84010f81b3fc51ab621a79334321f7984b4a1e098f6d729b2",
+    "packet-flash-attention-tiling.html": "889d327b7d63fee7705755ec10971afdce9e8622c4ae5e88659cf99242d6f0b1",
+    "packet-rlvr-verifiable-rewards.html": "e7aab499904094285962ac7effa077fe340cd27ba4d4fedce82c535ddd69825b",
+    "packet-sharded-parallelism-communication.html": "94efc85d3335507ceb87ade6cf0b9a6e6ea7625d6036addcef0970ba608490c6",
+    "reader.css": "8f93542a2dbec9e5918fa3e70fadcbccf3dc567144299d2aa50d0d5a3fdb962f",
+    "sources.html": "96291c8592b88b5a5b64973663c73eafc343486edc2c17a4f76082f47ac13f7d"
+  }
+}

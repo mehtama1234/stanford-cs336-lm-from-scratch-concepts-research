@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cs336-sharded-parallelism-communication",
+  "title": "Why Sharding Optimizer States Beats Copying Every Weight Everywhere",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/lecture_07.py",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "7cdec6c6e2b78afd667c98e2826efea637bb076cd926c45b4f404b0528c42e60"
+  },
+  "why_ladder": {
+    "what_changed": "ZeRO and FSDP partition optimizer states, gradients, and weights across devices and gather each layer only right before it runs.",
+    "why_it_helps": "Each GPU stores only 1/N of the redundant training state instead of full copies, freeing memory for larger models while overlapping all-gather traffic with layer compute.",
+    "why_that_matters": "Device memory capacity is a hard physical boundary that stops training cold if every replica holds duplicate copies of weights and moment buffers.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Eight chefs sharing one giant spice rack by each storing one shelf and passing jars only when a recipe step needs them, instead of buying eight duplicate racks that do not fit in the kitchen.",
+    "disproof_test": "If inter-device network bandwidth is far slower than compute time, gathering sharded weights stalls every layer and erases throughput gains."
+  },
+  "mml": {
+    "question_and_purpose": "How can a team of small machines work on a blueprint too big for any single desk?",
+    "everyday_words": [
+      "slice",
+      "desk",
+      "share",
+      "wait",
+      "copy"
+    ],
+    "layer_1_plain_answer": "Giving every worker a full copy of the blueprint and all scratch notes overflows every desk. Instead, give each worker one slice to store permanently. When a step needs another slice, workers share it just in time and discard the temporary copy right after. Overlapping sharing with work keeps wait time small.",
+    "answer_changing_condition": "If the hallway between desks is too narrow, waiting for shared slices takes longer than the work itself.",
+    "familiar_situation": "Musicians in an orchestra each hold only their own sheet music instead of printing the conductor's full score for every player.",
+    "what_analogy_does_not_preserve": "Orchestra players rarely need to assemble every other player's notes during a bar, whereas sharded training still exchanges layer slices across the network every step.",
+    "transfer": {
+      "unfamiliar_puzzle": "Four edge servers must jointly update a 120 GB lookup index, but each server has only 40 GB of RAM. How can they train without buying bigger servers?",
+      "same_mechanism_note": "Partitioning durable state across nodes and fetching working slices on demand overcomes per-node capacity ceilings."
+    },
+    "rubric": {
+      "strong": "Shards the durable index and update state across all four nodes, fetches active slices just in time, and overlaps network transfer with computation.",
+      "partial": "Proposes splitting the index across nodes but forgets to shard the update buffers or overlap transfers.",
+      "misconception": "Assumes every worker must hold a complete local copy to stay synchronized."
+    },
+    "precise_terms": [
+      {
+        "term": "FSDP / ZeRO sharding",
+        "plain_meaning": "Partitioning model weights, gradients, and optimizer states across GPUs instead of replicating them."
+      },
+      {
+        "term": "All-gather / Reduce-scatter",
+        "plain_meaning": "Collective communication steps that assemble a full layer for compute and return summed slices to each owner."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/lecture_07.py: collective communication, DDP, and state sharding"
+      ],
+      "evidence_boundaries": "Covers data-parallel and sharded-state memory math from CS336 Lecture 7; pipeline and tensor parallelism trade off different communication axes.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

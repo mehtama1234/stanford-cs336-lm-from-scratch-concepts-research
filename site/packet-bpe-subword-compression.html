@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Subword Merging Beats Raw Characters and Fixed Dictionaries — Stanford CS336 (Spring 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs336-bpe-subword-compression · information</div>
+      <h1>Why Subword Merging Beats Raw Characters and Fixed Dictionaries</h1>
+      <p class="sd-lead">How can a reader keep messages short without ever getting stuck on a brand-new word?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> letter, chunk, list, length, rare</p>
+        <p>Reading one letter at a time makes every message long. Keeping a huge word list still fails whenever a rare word appears. Merging common letter pairs into one chunk keeps the list small and the message length short. Any rare word simply breaks back into smaller known chunks.</p>
+        <p><strong>What flips the answer:</strong> If every symbol sequence is purely random noise with no repeating pairs, merging pairs cannot shorten the message length.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Byte-pair encoding starts from raw bytes and repeatedly merges the most frequent adjacent symbol pair into one new symbol until reaching a target vocabulary size.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Common words collapse into single short symbols while rare words split into smaller known pieces, preventing unknown-word drops without exploding sequence length.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (information)</div><p>Every extra piece in a sequence forces quadratic pairwise comparisons across the context window, so shrinking sequence length directly cuts memory and compute cost.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Like giving common phrases one shorthand stamp while still keeping single letters for rare names, so a telegram stays short without ever dropping an unfamiliar word.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If a corpus has uniformly random bytes with zero repeated pairs, merging adjacent pairs fails to shorten sequences and adds table overhead for no gain.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> A postal clerk uses single rubber stamps for common city names while still keeping individual letter stamps for unfamiliar villages.</p>
+        <p><strong>What the analogy does not preserve:</strong> Rubber stamps are chosen once by hand, whereas subword tables are learned greedily from frequency counts and can split the same word differently depending on leading spaces.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A factory logs millions of sensor codes; most bursts repeat a few patterns, but new fault codes appear weekly. Should it log raw bits, fixed fault IDs, or learned frequent chunks?</p>
+        <p><strong>Same mechanism:</strong> Both settings balance codebook size against message length under the same information-compression tradeoff.</p>
+        <p><strong>Strong answer:</strong> Chooses learned frequent chunks, explains how common bursts shrink log length while rare fault codes still decompose cleanly without unknown-code errors.</p>
+        <p><strong>Partial answer:</strong> Picks learned chunks to save space but forgets how rare unseen fault codes are still representable.</p>
+        <p><strong>Misconception:</strong> Assumes a larger fixed fault dictionary eliminates unknown codes forever.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Byte-Pair Encoding (BPE)</strong></td><td>Greedy merging of the most frequent adjacent byte or chunk pairs into a fixed-size codebook.</td></tr><tr><td><strong>Compression ratio</strong></td><td>How many raw bytes each output chunk represents on average.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/lecture_01.py</code> (SHA-256: <code>a7d47339eab88967...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers byte-level BPE design and tradeoffs from CS336 Lecture 1; does not claim BPE is optimal for non-text modalities.</p>
+        <ul><li><code>raw-material/sources/lecture_01.py: BPE tokenizer overview and merge loop</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

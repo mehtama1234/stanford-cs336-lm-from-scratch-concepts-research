@@ -1,0 +1,260 @@
+--- Slide 1 ---
+Lecture 4
+CS336
+Tatsu H
+AT T E N T I O N  A LT E R N AT I V E S  A N D  M I X T U R E S  OF E X P E R T S
+
+--- Slide 2 ---
+Attention alternatives
+Cost of attention rises with large context sizes… how do we control those costs?
+https://www.meibel.ai/post/understanding-the-impact-of-increasing-llm-context-windows
+
+--- Slide 3 ---
+The ‘basic’ toolkit
+Combine local + global attention
+ Systems engineering
+But what if we want more radical and potentially large gains?
+
+--- Slide 4 ---
+Linear attention
+Consider the usual attention operation.. 𝑄 ∈ 𝑅𝑛×𝑑𝑘, 𝐾 ∈ 𝑅𝑛×𝑑𝑘, 𝑉 ∈ 𝑅𝑛×𝑑𝑣
+𝐴𝑡𝑡𝑛 𝑄, 𝐾, 𝑉 = 𝜌 𝑄𝐾⊤ 𝑉
+This is quadratic due to 𝑄𝐾⊤ (𝑛2𝑑𝑘). Can we do better (when 𝜌 is the identity)?
+𝑄𝐾⊤ 𝑉 = 𝑄(𝐾⊤𝑉)
+This is very silly, but surprisingly important.. We get from 𝑛2𝑑𝑘 + 𝑛2𝑑𝑣 to 2𝑛𝑑𝑣𝑑𝑘
+[Shen et al 2018, Katharopoulos 2020 for kernel version. Also connections to things like fast weight programmers]
+
+--- Slide 5 ---
+Recurrent form of linear attention
+Recall that in purely linear attention, we consider the reordering
+𝑄𝐾⊤ 𝑉 = 𝑄(𝐾⊤𝑉)
+This is linear time (great) but the even nicer thing is that this looks like a RNN.
+𝑆𝑡 = 𝑆𝑡−1 + 𝑘𝑡𝑣𝑡 ⊤   and   𝑦𝑡 = 𝑞𝑡 ⊤𝑆𝑡
+This ‘duality’ allows us to train efficiently (using the parallel, quadratic form) and 
+inference efficiently (using the serial, linear form)
+(Note: if one weights 𝑆𝑡−1 by 𝛾, you get a RetNet)
+
+--- Slide 6 ---
+Minimax M1
+Minimax M1 (and minimax-text-01) use a 7-to-1 hybrid (7 linear, 1 full) linear attention.
+Performance (generally) seems strong, and they show linear scaling in context length
+
+--- Slide 7 ---
+From linear attention to Mamba-2
+Let’s generalize linear attention a little bit and add per-position weights..
+𝑆𝑡 = 𝑆𝑡−1 + 𝑘𝑡𝑣𝑡 ⊤   and   𝑦𝑡 = 𝑞𝑡 ⊤𝑆𝑡 (Linear attention)
+𝑆𝑡 = 𝛾𝑡𝑆𝑡−1 + 𝑘𝑡𝑣𝑡 ⊤   and   𝑦𝑡 = 𝑞𝑡 ⊤𝑆𝑡 + 𝑣𝑡 ⊤𝐷  with 𝛾𝑡 = 𝑓(𝑥𝑡)(Mamba-2)
+There is a lot more words to justify this (go read the mamba 2 paper) but the mechanics 
+is that we can make linear attention more expressive via gating (gating is good!)
+This continues to have duality properties (compute 𝛾 in parallel, apply duality)
+
+--- Slide 8 ---
+Nemotron 3
+Mamba attention hybrid (3-1 ish) – comparable (or better) pref to other similar models
+
+--- Slide 9 ---
+Gated delta net (and friends)
+Let’s generalize things further – gate the input and selectively erase the state.
+𝑆𝑡 = 𝛾𝑡𝑆𝑡−1 + 𝑘𝑡𝑣𝑡 ⊤   and   𝑦𝑡 = 𝑞𝑡 ⊤𝑆𝑡 + 𝑣𝑡 ⊤𝐷  with 𝛾𝑡 = 𝑓(𝑥𝑡)(Mamba-2)
+𝑆𝑡 = 𝛾𝑡(𝐼 − 𝛽𝑡𝑘𝑡𝑘𝑡 ⊤)𝑆𝑡−1 + 𝛽𝑡𝑘𝑡𝑣𝑡 ⊤   and  
+ 𝑦𝑡 = 𝑞𝑡 ⊤𝑆𝑡 with 𝛾𝑡 = 𝑓 𝑥𝑡 , 𝛽𝑡 = 𝑓 𝑥𝑡  (Gated Delta Net)
+The gated delta net adds a ‘no input operation’ gate (𝛽 = 0) 
+And erases anything in the direction of the current key (𝐼 − 𝛽𝑡𝑘𝑡𝑘𝑡 ⊤)
+Close relationships to various fast weight programming / test time training ideas.
+
+--- Slide 10 ---
+Qwen 3.5 / Qwen Next
+The newest qwen are 3-1 GDN / Attention hybrids. 
+Once again, pretty reasonable performance with good inference characteristics
+
+--- Slide 11 ---
+Hybrid performance 
+Not many controlled ablations, but some evidence of low losses at small hybrid ratios
+
+--- Slide 12 ---
+Alternative to hybrids: sparse adaptation
+Instead of attending to every token, do sparse attention (DSA)
+The indexer can be very lightweight, giving significant gains 
+Can be ‘post hoc’ adapted after dense short context pretraining
+
+--- Slide 13 ---
+DSA – Deepseek Sparse Attention (v3.2, GLM5)
+
+--- Slide 14 ---
+Mixture of experts
+GPT4 (?)
+
+--- Slide 15 ---
+What’s a MoE?
+Replace big feedforward with (many) big feedforward networks and a selector layer
+You can increase the # experts without affecting FLOPs
+[Fedus et al 2022]
+
+--- Slide 16 ---
+Why are MoEs getting popular?
+Same FLOP, more param does better
+[Fedus et al 2022]
+
+--- Slide 17 ---
+Why are MoEs getting popular?
+Faster to train MoEs
+[OlMoE]
+
+--- Slide 18 ---
+Why are MoEs getting popular?
+Highly competitive vs dense equivalents
+
+--- Slide 19 ---
+Why are MoEs getting popular?
+Parallelizable to many devices
+
+--- Slide 20 ---
+Some MoE results – from the west
+MoEs are most of the highest-performance open models, and are quite quick
+
+--- Slide 21 ---
+Earlier MoE results from Chinese groups – Qwen 
+Chinese LLM companies are also doing quite a bit of MoE work on the smaller end
+
+--- Slide 22 ---
+Earlier MoE results from Chinese groups - DeepSeek
+There’s also some good recent ablation work on MoEs showing they’re generally good
+
+--- Slide 23 ---
+Recent MoE results – DeepSeek v3
+
+--- Slide 24 ---
+Why haven’t MoEs been more popular?
+Infrastructure is complex / advantages on multi node
+Training objectives are somewhat heuristic (and sometimes unstable)
+[Zoph et al 2022]
+[Fedus et al 2022]
+
+--- Slide 25 ---
+What MoEs generally look like
+Typical: replace MLP with MoE layer
+ Less common: MoE for attention heads
+[ModuleFormer, JetMoE]
+
+--- Slide 26 ---
+MoE – what varies?
+❖ Routing function
+❖ Expert sizes
+❖ Training objectives
+
+--- Slide 27 ---
+Routing function - overview
+Many of the routing algorithms boil down to ‘choose top k’
+Token chooses 
+expert
+Expert chooses 
+token
+Global routing via 
+optimization
+[Fedus et al 2022]
+
+--- Slide 28 ---
+Routing type
+Almost all the MoEs do a standard ‘token choice topk’ routing. Some recent ablations
+
+--- Slide 29 ---
+Common routing variants in detail
+Top-k
+Used in most MoEs
+Switch Transformer (k=1)
+Gshard (k=2), Grok (2), Mixtral (2), 
+Qwen (4), DBRX (4), 
+DeepSeek (7)
+Hashing
+ Common baseline
+[Fedus et al 2022]
+
+--- Slide 30 ---
+Other routing methods
+RL to learn routes Used in some of the earliest work
+Bengio 2013, not common now
+Linear assignment for routing
+Used in various papers like Clark ‘22
+Solve a matching 
+problem
+[Fedus et al 2022]
+
+--- Slide 31 ---
+Top-K routing in detail.
+Most papers do the old and classic top-k routing. How does this work?
+[Dai et al 2024]
+Gating
+Gates selected by a logistic regressor
+This is the 
+DeepSeek (V1-2) router
+(Grok, Qwen do this too)
+Mixtral, DBRX, 
+DeepSeek v3 
+softmaxes after the 
+TopK
+
+--- Slide 32 ---
+Recent variations from DeepSeek and other Chinese LMs
+Smaller, larger number of experts + a few shared experts that are always on.
+(Used in DeepSeek / Qwen, originally from DeepSpeed MoE)
+
+--- Slide 33 ---
+Various ablations from the DeepSeek paper
+More experts, shared experts all seem to generally help
+
+--- Slide 34 ---
+Ablations from OlMoE
+Gains from fine-grained experts, none from shared experts.
+
+--- Slide 35 ---
+Expert routing setups for recent MoEs
+Model Routed Active Shared Fine-grained ratio
+GShard 2048 2 0
+Switch Transformer 64 1 0
+ST-MOE 64 2 0
+Mixtral 8 2 0
+DBRX 16 4 0
+Grok 8 2 0
+DeepSeek v1 64 6 2 1/4
+Qwen 1.5 60 4 4 1/8
+DeepSeek v3 256 8 1 1/14
+OlMoE 64 8 0 1/8
+MiniMax 32 2 0 ~1/4
+Llama 4 (maverick) 128 1 1 1/2
+
+--- Slide 36 ---
+How do we train MoEs?
+Major challenge: we need sparsity for training-time efficiency…
+But sparse gating decisions are not differentiable!
+Solutions? 
+1. Reinforcment learning to optimize gating policies
+2. Stochastic perturbations
+3. Heuristic ‘balancing’ losses.
+Guess which one people use in practice?
+
+--- Slide 37 ---
+RL for MoEs
+RL via REINFORCE does work, but not so much better that it’s a clear win
+(REINFORCE baseline approach, Clark et al 2020)
+RL is the ‘right solution’ but gradient variances and complexity 
+means it’s not widely used
+
+--- Slide 38 ---
+Stochastic approximations
+From Shazeer et al 2017 – routing decisions are stochastic with gaussian perturbations.
+1. This naturally leads to experts that are a bit more robust. 
+2. The softmax means that the model learns how to rank K experts
+
+--- Slide 39 ---
+Stochastic approximations
+Stochastic jitter in Fedus et al 2022. This does a uniform multiplicative perturbation for the 
+same goal of getting less brittle experts. This was later removed in Zoph et al 2022
+
+--- Slide 40 ---
+Heuristic balancing losses
+Another key issue – systems efficiency requires that we use experts evenly..
+The derivative with respect to 𝑝𝑖(𝑥) is 
+𝛼𝑁
+𝑇2 σ 1𝑎𝑟𝑔𝑚𝑎𝑥 𝑝 𝑥 =𝑖, 
+so more frequent use = stronger downweighting 
+From the Switch Transformer [Fedus et al 2022]

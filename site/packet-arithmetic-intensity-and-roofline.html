@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Moving Data Limits Modern Hardware More Than Doing Math — Stanford CS336 (Spring 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs336-arithmetic-intensity-roofline · waiting_or_movement</div>
+      <h1>Why Moving Data Limits Modern Hardware More Than Doing Math</h1>
+      <p class="sd-lead">Why does a faster calculator often finish a big job no sooner than a slower one?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> desk, shelf, trip, math, wait</p>
+        <p>Doing math on numbers already on your desk is almost instant. Walking back and forth to a far shelf to fetch each number takes almost all the time. If a job does little math per shelf trip, the worker spends most of the day in a wait. Grouping numbers so you reuse them on the desk cuts the trips.</p>
+        <p><strong>What flips the answer:</strong> Once each fetched batch supports enough math to keep the worker busy during the next trip, adding shelf speed stops helping.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Resource accounting tracks both floating-point operations and bytes moved between main memory and fast on-chip SRAM to compute arithmetic intensity.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Measuring operations per byte moved reveals whether a layer is starved waiting for memory transfers rather than waiting for math units.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Chip compute speed has grown far faster than memory bandwidth, so operations with low reuse sit idle waiting for data movement.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A fast chef who can chop ten onions per second still finishes slowly if every onion must be fetched one at a time from a warehouse across town.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If doubling memory bandwidth while holding compute units fixed produces zero speedup, the workload is compute-bound rather than movement-bound.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> A carpenter carrying one nail at a time from a truck instead of bringing a full box to the workbench.</p>
+        <p><strong>What the analogy does not preserve:</strong> Hardware hides some memory trips by overlapping transfers with math across thousands of parallel threads, unlike a single worker walking back and forth.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A warehouse robot scans barcodes in 1 millisecond but takes 50 milliseconds to drive between aisles. Upgrading its scanner to 0.1 milliseconds barely changes daily throughput. Why?</p>
+        <p><strong>Same mechanism:</strong> Total time is bounded by physical travel between storage and work site, not local processing speed.</p>
+        <p><strong>Strong answer:</strong> Identifies travel time as the bottleneck and recommends batching items per aisle trip rather than buying a faster scanner.</p>
+        <p><strong>Partial answer:</strong> Notes the scanner is already fast enough but does not propose increasing work per trip.</p>
+        <p><strong>Misconception:</strong> Assumes any 10x hardware upgrade on the compute unit yields a 10x end-to-end speedup.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>Arithmetic intensity</strong></td><td>The ratio of math operations performed per byte carried from main memory.</td></tr><tr><td><strong>Memory-bound regime</strong></td><td>The operating zone where total runtime equals bytes moved divided by memory bandwidth.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/lecture_02.py</code> (SHA-256: <code>f731b3849afc970a...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers single-device FLOP and memory accounting from CS336 Lecture 2; multi-node network latency is handled separately in Lectures 7–8.</p>
+        <ul><li><code>raw-material/sources/lecture_02.py: FLOPs, memory accounting, and arithmetic intensity</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

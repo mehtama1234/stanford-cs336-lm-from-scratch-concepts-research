@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Sharding Optimizer States Beats Copying Every Weight Everywhere — Stanford CS336 (Spring 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs336-sharded-parallelism-communication · boundary_constraint</div>
+      <h1>Why Sharding Optimizer States Beats Copying Every Weight Everywhere</h1>
+      <p class="sd-lead">How can a team of small machines work on a blueprint too big for any single desk?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> slice, desk, share, wait, copy</p>
+        <p>Giving every worker a full copy of the blueprint and all scratch notes overflows every desk. Instead, give each worker one slice to store permanently. When a step needs another slice, workers share it just in time and discard the temporary copy right after. Overlapping sharing with work keeps wait time small.</p>
+        <p><strong>What flips the answer:</strong> If the hallway between desks is too narrow, waiting for shared slices takes longer than the work itself.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>ZeRO and FSDP partition optimizer states, gradients, and weights across devices and gather each layer only right before it runs.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Each GPU stores only 1/N of the redundant training state instead of full copies, freeing memory for larger models while overlapping all-gather traffic with layer compute.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (boundary_constraint)</div><p>Device memory capacity is a hard physical boundary that stops training cold if every replica holds duplicate copies of weights and moment buffers.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Eight chefs sharing one giant spice rack by each storing one shelf and passing jars only when a recipe step needs them, instead of buying eight duplicate racks that do not fit in the kitchen.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If inter-device network bandwidth is far slower than compute time, gathering sharded weights stalls every layer and erases throughput gains.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Musicians in an orchestra each hold only their own sheet music instead of printing the conductor&#x27;s full score for every player.</p>
+        <p><strong>What the analogy does not preserve:</strong> Orchestra players rarely need to assemble every other player&#x27;s notes during a bar, whereas sharded training still exchanges layer slices across the network every step.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> Four edge servers must jointly update a 120 GB lookup index, but each server has only 40 GB of RAM. How can they train without buying bigger servers?</p>
+        <p><strong>Same mechanism:</strong> Partitioning durable state across nodes and fetching working slices on demand overcomes per-node capacity ceilings.</p>
+        <p><strong>Strong answer:</strong> Shards the durable index and update state across all four nodes, fetches active slices just in time, and overlaps network transfer with computation.</p>
+        <p><strong>Partial answer:</strong> Proposes splitting the index across nodes but forgets to shard the update buffers or overlap transfers.</p>
+        <p><strong>Misconception:</strong> Assumes every worker must hold a complete local copy to stay synchronized.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>FSDP / ZeRO sharding</strong></td><td>Partitioning model weights, gradients, and optimizer states across GPUs instead of replicating them.</td></tr><tr><td><strong>All-gather / Reduce-scatter</strong></td><td>Collective communication steps that assemble a full layer for compute and return summed slices to each owner.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/lecture_07.py</code> (SHA-256: <code>7cdec6c6e2b78afd...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers data-parallel and sharded-state memory math from CS336 Lecture 7; pipeline and tensor parallelism trade off different communication axes.</p>
+        <ul><li><code>raw-material/sources/lecture_07.py: collective communication, DDP, and state sharding</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

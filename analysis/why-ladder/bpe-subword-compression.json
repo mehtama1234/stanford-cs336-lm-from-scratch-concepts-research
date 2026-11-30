@@ -1,0 +1,60 @@
+{
+  "id": "course_concept:cs336-bpe-subword-compression",
+  "title": "Why Subword Merging Beats Raw Characters and Fixed Dictionaries",
+  "kind": "course_lecture",
+  "provenance": {
+    "source": "raw-material/sources/lecture_01.py",
+    "inspection_scope": "selected_sections_read",
+    "sha256": "a7d47339eab889679010e926db8beb79f475a0596243f19bb15dbd69223f67e6"
+  },
+  "why_ladder": {
+    "what_changed": "Byte-pair encoding starts from raw bytes and repeatedly merges the most frequent adjacent symbol pair into one new symbol until reaching a target vocabulary size.",
+    "why_it_helps": "Common words collapse into single short symbols while rare words split into smaller known pieces, preventing unknown-word drops without exploding sequence length.",
+    "why_that_matters": "Every extra piece in a sequence forces quadratic pairwise comparisons across the context window, so shrinking sequence length directly cuts memory and compute cost.",
+    "fundamental_limit": "information",
+    "simple_picture": "Like giving common phrases one shorthand stamp while still keeping single letters for rare names, so a telegram stays short without ever dropping an unfamiliar word.",
+    "disproof_test": "If a corpus has uniformly random bytes with zero repeated pairs, merging adjacent pairs fails to shorten sequences and adds table overhead for no gain."
+  },
+  "mml": {
+    "question_and_purpose": "How can a reader keep messages short without ever getting stuck on a brand-new word?",
+    "everyday_words": [
+      "letter",
+      "chunk",
+      "list",
+      "length",
+      "rare"
+    ],
+    "layer_1_plain_answer": "Reading one letter at a time makes every message long. Keeping a huge word list still fails whenever a rare word appears. Merging common letter pairs into one chunk keeps the list small and the message length short. Any rare word simply breaks back into smaller known chunks.",
+    "answer_changing_condition": "If every symbol sequence is purely random noise with no repeating pairs, merging pairs cannot shorten the message length.",
+    "familiar_situation": "A postal clerk uses single rubber stamps for common city names while still keeping individual letter stamps for unfamiliar villages.",
+    "what_analogy_does_not_preserve": "Rubber stamps are chosen once by hand, whereas subword tables are learned greedily from frequency counts and can split the same word differently depending on leading spaces.",
+    "transfer": {
+      "unfamiliar_puzzle": "A factory logs millions of sensor codes; most bursts repeat a few patterns, but new fault codes appear weekly. Should it log raw bits, fixed fault IDs, or learned frequent chunks?",
+      "same_mechanism_note": "Both settings balance codebook size against message length under the same information-compression tradeoff."
+    },
+    "rubric": {
+      "strong": "Chooses learned frequent chunks, explains how common bursts shrink log length while rare fault codes still decompose cleanly without unknown-code errors.",
+      "partial": "Picks learned chunks to save space but forgets how rare unseen fault codes are still representable.",
+      "misconception": "Assumes a larger fixed fault dictionary eliminates unknown codes forever."
+    },
+    "precise_terms": [
+      {
+        "term": "Byte-Pair Encoding (BPE)",
+        "plain_meaning": "Greedy merging of the most frequent adjacent byte or chunk pairs into a fixed-size codebook."
+      },
+      {
+        "term": "Compression ratio",
+        "plain_meaning": "How many raw bytes each output chunk represents on average."
+      }
+    ],
+    "evidence": {
+      "source_spans": [
+        "raw-material/sources/lecture_01.py: BPE tokenizer overview and merge loop"
+      ],
+      "evidence_boundaries": "Covers byte-level BPE design and tradeoffs from CS336 Lecture 1; does not claim BPE is optimal for non-text modalities.",
+      "verification_script": "experiments/run_all.py"
+    }
+  },
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

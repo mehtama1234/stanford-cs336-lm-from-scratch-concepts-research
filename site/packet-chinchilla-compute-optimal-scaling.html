@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Compute-Optimal Training Balances Model Size and Data Tokens Together — Stanford CS336 (Spring 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs336-chinchilla-scaling-laws · sample_support</div>
+      <h1>Why Compute-Optimal Training Balances Model Size and Data Tokens Together</h1>
+      <p class="sd-lead">With a fixed study budget, should you build a bigger notebook or read more examples?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> budget, size, notes, balance, error</p>
+        <p>Spending your whole budget on a giant notebook leaves no time to fill it with notes, so error stays high. Reading endless notes into a tiny notebook fills every page and loses detail. Splitting new budget in balance between size and notes reaches the lowest error for the same spend.</p>
+        <p><strong>What flips the answer:</strong> If you will carry and read the notebook millions of times afterward, making the notebook smaller and studying longer saves total cost.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>IsoFLOP scaling laws fit loss as a power law in both model size N and training tokens D under a fixed compute budget C ≈ 6ND.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Allocating extra compute roughly equally to growing model size and growing training tokens avoids starving a huge model of data or saturating a tiny model with too much data.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (sample_support)</div><p>Training compute is a fixed budget, and both finite capacity and finite sample support impose irreducible error floors if either side is neglected.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Hiring a genius analyst with only three pages of notes fails just like giving a toddler an entire library; both brain size and reading time must grow together.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If inference cost dominates total lifetime compute, over-training a smaller model far past the training-optimal token ratio beats the Chinchilla split.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Building a restaurant where kitchen capacity and dining-room seating must grow together so neither stays idle.</p>
+        <p><strong>What the analogy does not preserve:</strong> Kitchen seating scales in discrete tables, whereas training loss follows smooth empirical power laws that shift when data quality or inference budgets change.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A lab has a fixed simulation budget to train a weather forecaster. Doubling grid resolution halves how many historical storms it can simulate. How should it pick resolution versus storm count?</p>
+        <p><strong>Same mechanism:</strong> Both model capacity and training-sample count contribute diminishing power-law reductions in error under a fixed compute product.</p>
+        <p><strong>Strong answer:</strong> Runs small fixed-budget sweeps across resolution/sample pairs to locate the minimum-error balance, adjusting smaller if serving cost dominates.</p>
+        <p><strong>Partial answer:</strong> Notes that both resolution and storm count matter without proposing fixed-budget curves to find the split.</p>
+        <p><strong>Misconception:</strong> Always maximizes model size first regardless of how few examples remain in the budget.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>IsoFLOP curve</strong></td><td>A plot of validation error across model sizes that all spend the exact same total training compute.</td></tr><tr><td><strong>Chinchilla scaling</strong></td><td>Empirical finding that training-optimal model size and token count should scale roughly proportionally with compute.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/lecture_09.txt</code> (SHA-256: <code>95b4a84cd07157e9...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers training-compute-optimal scaling from CS336 Lecture 9; inference-optimal over-training intentionally departs from this ratio.</p>
+        <ul><li><code>raw-material/sources/lecture_09.txt: Slide 1 &#x27;SCALING LAWS - BASICS&#x27; and IsoFLOP frontier</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

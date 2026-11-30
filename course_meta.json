@@ -1,0 +1,10 @@
+{
+  "title": "Stanford CS336: Language Modeling from Scratch (Spring 2026)",
+  "short_title": "Stanford CS336 (Spring 2026)",
+  "institution": "Stanford University",
+  "term": "Spring 2026",
+  "official_url": "https://cs336.stanford.edu/",
+  "hero_question": "What actually limits building a language model from bare bytes to reasoning?",
+  "hero_answer": "Every stage hits a hard physical wall: symbol length, memory traffic, compute balance, data noise, and reward shortcuts.",
+  "source_count": 13
+}

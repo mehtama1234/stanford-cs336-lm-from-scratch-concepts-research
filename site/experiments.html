@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero-GPU Lab — Stanford CS336 (Spring 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">Deterministic Pure-Python Lab</div>
+      <h1>Zero-GPU Verification Experiments</h1>
+      <p class="sd-lead">Measured local reruns testing the core quantitative mechanisms behind Stanford CS336 (Spring 2026).</p>
+    </div>
+  </header>
+  <main class="sd-wrap"><section class="sd-section"><div class="sd-box">
+  <span class="sd-pill">information</span>
+  <h3>Experiment 1: 32 BPE Merges Shrink Sequence Length</h3>
+  <p>32 greedy byte-pair merges compressed 2040 raw bytes to 424 tokens (4.81x shorter sequence).</p>
+  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="Sequence Length (tokens) before vs after 32 BPE merges">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Sequence Length (tokens) before vs after 32 BPE merges</text>
+  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Raw UTF-8 bytes</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#5c534d"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">2040 tokens</text><text x="16" y="106" font-size="13" fill="currentColor">After 32 BPE merges</text><rect x="270" y="88" width="103" height="24" rx="4" fill="#b54524"/><text x="383" y="105" font-size="13" font-weight="700" fill="currentColor">424 tokens (4.81x)</text></g>
+</svg>
+</div><div class="sd-box">
+  <span class="sd-pill">waiting_or_movement</span>
+  <h3>Experiment 2: Naive O(N^2) Score Matrix vs Tiled O(Nd) Output</h3>
+  <p>At sequence length N=4096 (d=128, fp16), avoiding the N x N score matrix cuts HBM writes from 32.0 MB to 1.0 MB (32x reduction).</p>
+  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="HBM Intermediate Memory (MB) at N=4096, d=128 (fp16)">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">HBM Intermediate Memory (MB) at N=4096, d=128 (fp16)</text>
+  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Naive Attention (N x N matrix)</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#5c534d"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">32.0 MB</text><text x="16" y="106" font-size="13" fill="currentColor">Tiled Online Attention (N x d)</text><rect x="270" y="88" width="15" height="24" rx="4" fill="#b54524"/><text x="295" y="105" font-size="13" font-weight="700" fill="currentColor">1.0 MB</text></g>
+</svg>
+</div><div class="sd-box">
+  <span class="sd-pill">sample_support</span>
+  <h3>Experiment 3: Fixed-Compute (1e18 FLOPs) Loss Across N/D Splits</h3>
+  <p>Under fixed compute C=6ND=1e18, the balanced split achieves the lowest loss (3.549), beating both data-starved large models and capacity-starved tiny models.</p>
+  <svg class="sd-svg" viewBox="0 0 920 188" role="img" aria-label="Validation Loss along IsoFLOP Slice (lower is better)">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Validation Loss along IsoFLOP Slice (lower is better)</text>
+  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Under-trained huge N (5e8)</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#5c534d"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">L = 3.825</text><text x="16" y="106" font-size="13" fill="currentColor">Balanced N (1.2e8)</text><rect x="270" y="88" width="463" height="24" rx="4" fill="#b54524"/><text x="743" y="105" font-size="13" font-weight="700" fill="currentColor">L = 3.549</text><text x="16" y="150" font-size="13" fill="currentColor">Over-trained tiny N (2e7)</text><rect x="270" y="132" width="485" height="24" rx="4" fill="#5c534d"/><text x="765" y="149" font-size="13" font-weight="700" fill="currentColor">L = 3.713</text></g>
+</svg>
+</div></section></main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>

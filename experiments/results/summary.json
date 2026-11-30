@@ -1,0 +1,73 @@
+{
+  "experiments": [
+    {
+      "id": "bpe_compression",
+      "title": "Experiment 1: 32 BPE Merges Shrink Sequence Length",
+      "limit": "information",
+      "finding": "32 greedy byte-pair merges compressed 2040 raw bytes to 424 tokens (4.81x shorter sequence).",
+      "chart_title": "Sequence Length (tokens) before vs after 32 BPE merges",
+      "bars": [
+        {
+          "label": "Raw UTF-8 bytes",
+          "value": 2040,
+          "display": "2040 tokens",
+          "highlight": false
+        },
+        {
+          "label": "After 32 BPE merges",
+          "value": 424,
+          "display": "424 tokens (4.81x)",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "flash_attention_hbm",
+      "title": "Experiment 2: Naive O(N^2) Score Matrix vs Tiled O(Nd) Output",
+      "limit": "waiting_or_movement",
+      "finding": "At sequence length N=4096 (d=128, fp16), avoiding the N x N score matrix cuts HBM writes from 32.0 MB to 1.0 MB (32x reduction).",
+      "chart_title": "HBM Intermediate Memory (MB) at N=4096, d=128 (fp16)",
+      "bars": [
+        {
+          "label": "Naive Attention (N x N matrix)",
+          "value": 32.0,
+          "display": "32.0 MB",
+          "highlight": false
+        },
+        {
+          "label": "Tiled Online Attention (N x d)",
+          "value": 1.0,
+          "display": "1.0 MB",
+          "highlight": true
+        }
+      ]
+    },
+    {
+      "id": "chinchilla_isoflop",
+      "title": "Experiment 3: Fixed-Compute (1e18 FLOPs) Loss Across N/D Splits",
+      "limit": "sample_support",
+      "finding": "Under fixed compute C=6ND=1e18, the balanced split achieves the lowest loss (3.549), beating both data-starved large models and capacity-starved tiny models.",
+      "chart_title": "Validation Loss along IsoFLOP Slice (lower is better)",
+      "bars": [
+        {
+          "label": "Under-trained huge N (5e8)",
+          "value": 3.825,
+          "display": "L = 3.825",
+          "highlight": false
+        },
+        {
+          "label": "Balanced N (1.2e8)",
+          "value": 3.5491,
+          "display": "L = 3.549",
+          "highlight": true
+        },
+        {
+          "label": "Over-trained tiny N (2e7)",
+          "value": 3.7135,
+          "display": "L = 3.713",
+          "highlight": false
+        }
+      ]
+    }
+  ]
+}

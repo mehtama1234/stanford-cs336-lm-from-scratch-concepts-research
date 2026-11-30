@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why Tiled Online Attention Avoids Writing the Full Score Matrix — Stanford CS336 (Spring 2026)</title>
+  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <nav class="sd-nav">
+    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
+    <div>
+      <a href="index.html">Start</a>
+      <a href="experiments.html">Zero-GPU Lab</a>
+      <a href="sources.html">Evidence Ledger</a>
+      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
+    </div>
+  </nav>
+  
+  <header class="sd-hero">
+    <div class="sd-wrap">
+      <div class="sd-kicker">course_concept:cs336-flash-attention-tiling · waiting_or_movement</div>
+      <h1>Why Tiled Online Attention Avoids Writing the Full Score Matrix</h1>
+      <p class="sd-lead">How can you compare every item in a long list with every other item without running out of table space?</p>
+    </div>
+  </header>
+  <main class="sd-wrap">
+    <section class="sd-section">
+      <h2>Layer 1 — Everyday Words First</h2>
+      <div class="sd-box">
+        <p><strong>Everyday words:</strong> block, tally, table, space, trip</p>
+        <p>Writing down every pair score fills a huge table and forces endless trips to storage. Instead, load one small block at a time onto your small desk. Keep a running tally and rescale it whenever a larger score appears. You get the exact final result while using tiny space and far fewer trips.</p>
+        <p><strong>What flips the answer:</strong> If the full list is already tiny enough to fit on the desk at once, splitting into blocks adds extra bookkeeping with no speedup.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>5-Rung Why-Ladder</h2>
+      <div class="sd-box">
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Tiled attention loads small blocks of queries, keys, and values into fast on-chip SRAM and updates running row maxima and normalizers online without writing the N-by-N score matrix to HBM.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Eliminating reads and writes of the quadratic intermediate score table cuts HBM traffic from quadratic to linear in sequence length while producing the exact same output.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>HBM bandwidth and capacity choke long sequences long before tensor cores run out of compute.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Comparing every guest against every other guest on a tiny pocket notepad in small groups and keeping only the running best tally, instead of printing a giant stadium-sized grid paper.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If on-chip SRAM were infinitely large or HBM were as fast as SRAM, tiling would add indexing overhead without reducing runtime.</p></div>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 2 — Analogy, Boundary &amp; Transfer</h2>
+      <div class="sd-box">
+        <p><strong>Familiar situation:</strong> Finding a class average by keeping a running sum and count in your head rather than copying every student&#x27;s score onto a poster board first.</p>
+        <p><strong>What the analogy does not preserve:</strong> Running averages only need addition, whereas online exponential normalization also rescales earlier partial sums whenever a new maximum appears.</p>
+        <p><strong>Unfamiliar transfer puzzle:</strong> A streaming analytics job must compute weighted rankings across 100,000 events on a device with 2 MB of fast RAM and a slow disk. How does it avoid writing a 10-billion-entry pairwise table to disk?</p>
+        <p><strong>Same mechanism:</strong> Blockwise online rescaling avoids materializing quadratic intermediates in slow storage.</p>
+        <p><strong>Strong answer:</strong> Processes events in RAM-sized tiles, maintains running maxima and weighted sums, and rescales partial outputs when a tile raises the maximum.</p>
+        <p><strong>Partial answer:</strong> Suggests chunking the data but drops exact normalization across chunks.</p>
+        <p><strong>Misconception:</strong> Thinks tiling is an approximation that discards distant pairs.</p>
+      </div>
+    </section>
+    <section class="sd-section">
+      <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
+      <div class="sd-box">
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>FlashAttention</strong></td><td>IO-aware block-tiled exact attention that keeps intermediate scores in fast on-chip SRAM.</td></tr><tr><td><strong>Online softmax rescaling</strong></td><td>Updating a running maximum and denominator so partial block sums match the exact global normalizer.</td></tr></tbody></table>
+        <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/lecture_06.py</code> (SHA-256: <code>4be1200d93d1f389...</code>, scope: <code>selected_sections_read</code>)</p>
+        <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
+        <p><strong>Evidence boundaries:</strong> Covers IO-aware kernel fusion and tiling mechanics from CS336 Lecture 6; exact speedups depend on hardware SRAM size and sequence length.</p>
+        <ul><li><code>raw-material/sources/lecture_06.py: GPU kernels, Triton, and fused tiled operations</code></li></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sd-footer">
+    <div class="sd-wrap">
+      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
+      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var btn = document.getElementById("themeToggle");
+      var saved = localStorage.getItem("sd-theme");
+      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
+      btn.addEventListener("click", function () {
+        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", cur);
+        localStorage.setItem("sd-theme", cur);
+      });
+    })();
+  </script>
+</body>
+</html>
