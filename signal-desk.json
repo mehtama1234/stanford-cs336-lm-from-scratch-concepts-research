@@ -1,0 +1,29 @@
+{
+  "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
+  "source_type": "course",
+  "drive_subfolder": "stanford-cs336-lm-from-scratch-concepts-research",
+  "watch_urls": [],
+  "include_roots": [
+    "analysis",
+    "raw-material",
+    "research",
+    "lessons",
+    "source-passes"
+  ],
+  "ignore_dirs": [
+    ".git",
+    ".github",
+    "node_modules",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "mml",
+    "tools",
+    "labs",
+    "data",
+    "site",
+    "kit",
+    ".pytest_cache"
+  ],
+  "wave_size": 4
+}
