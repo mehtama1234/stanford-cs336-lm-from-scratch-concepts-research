@@ -2,7 +2,9 @@
   "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
   "source_type": "course",
   "drive_subfolder": "stanford-cs336-lm-from-scratch-concepts-research",
-  "watch_urls": [],
+  "watch_urls": [
+    "https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook"
+  ],
   "include_roots": [
     "analysis",
     "raw-material",

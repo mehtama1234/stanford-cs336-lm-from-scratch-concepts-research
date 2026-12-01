@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:smol-post-training-hybrid-thinking-and-chat-templates",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
+  "title": "Why should an assistant switch thinking mode on and off instead of writing long chains for every question?",
+  "question_and_purpose": "Why does letting one model toggle between quick direct replies and deep step-by-step reasoning beat forcing long thought chains on every query?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "switch",
+    "simple",
+    "hard",
+    "format",
+    "waste"
+  ],
+  "layer_1_plain_answer": "Forcing a model to write hundreds of hidden thinking words for a simple greeting creates huge latency and token waste, while turning thinking off fails on hard math and code. Adding a clean switch in the chat format lets one model answer simple questions fast and save long thinking for hard puzzles. Even one tiny bug in the chat format breaks the switch.",
+  "why_ladder": {
+    "what_changed": "Dual-mode post-training (`/think` vs. `/no_think` in SmolLM3 / Qwen3) trains a single model through staged SFT + preference/RLVR with strict chat-template contracts to toggle reasoning chains on demand.",
+    "why_it_helps": "Routing simple queries to direct `/no_think` generation avoids spending 10x unnecessary test-time tokens while preserving full `<think>` multi-step reasoning on hard tasks, and strict train-serve template parity prevents silent 5-15 point format regressions.",
+    "why_that_matters": "It resolves the incentive/proxy gap where optimizing peak reasoning accuracy alone bloats serving latency and cost on everyday traffic.",
+    "fundamental_limit": "incentive_or_proxy_gap",
+    "simple_picture": "A mathematician who answers 'What is 2 plus 2?' immediately out loud instead of filling three chalkboards with formal proofs, while still using the chalkboard whenever a genuinely hard theorem arrives.",
+    "disproof_test": "Simulate a 70% simple / 30% hard mixed workload comparing always-`/no_think`, always-`/think`, and routed dual-mode `/think` + `/no_think`; if routed dual-mode did not match always-`/think` accuracy while cutting total generated tokens by >50%, this explanation would be falsified."
+  },
+  "familiar_situation": {
+    "example": "A support desk with an express fast-lane for password resets and a specialist escalation desk for complex outages, instead of making password resets sit through a 30-minute engineering review.",
+    "what_analogy_does_not_preserve": "Human desks use two separate teams, whereas a dual-mode LLM uses the exact same model weights conditioned on a single system-prompt control token (`/think` vs. `/no_think`)."
+  },
+  "concepts": [
+    {
+      "word": "switch",
+      "meaning": "An explicit control flag (`/think` vs. `/no_think`) toggling chain-of-thought generation."
+    },
+    {
+      "word": "simple",
+      "meaning": "Direct factual or conversational queries solvable accurately in ~20-40 tokens."
+    },
+    {
+      "word": "hard",
+      "meaning": "Multi-step math, coding, or logic puzzles that genuinely require long reasoning chains."
+    },
+    {
+      "word": "format",
+      "meaning": "The exact chat-template delimiters (`<|im_start|>`, `<think>`) shared between training and serving."
+    },
+    {
+      "word": "waste",
+      "meaning": "Latency and API cost burned generating hundreds of unnecessary thinking tokens on trivial prompts."
+    }
+  ],
+  "relationships": [
+    "Always-on thinking wastes massive tokens and latency on simple queries.",
+    "A dual-mode switch preserves high accuracy on hard puzzles while keeping simple replies fast.",
+    "Strict train-serve format parity ensures the switch triggers reliably in production."
+  ],
+  "mechanism": [
+    "Run staged post-training: mid-training/annealing for reasoning priors, SFT for instruction & `<think>` syntax, then DPO/RLVR.",
+    "Include balanced `/think` and `/no_think` examples under one unified chat template during SFT and RL.",
+    "Verify byte-for-byte chat-template parity between training dataloaders and inference engines (vLLM/SGLang).",
+    "Route simple traffic to `/no_think` and complex tasks to `/think` to optimize accuracy per serving dollar."
+  ],
+  "boundary": "If 100% of a specialized deployment's traffic consists of hard competition math or theorem proving, `/no_think` mode adds no serving savings.",
+  "precise_terms": [
+    {
+      "term": "Hybrid / Dual-Mode Reasoning (`/think` vs. `/no_think`)",
+      "plain_anchor": "one model with a prompt switch toggling between fast direct replies and deep chains of thought"
+    },
+    {
+      "term": "Adaptive Test-Time Compute Allocation",
+      "plain_anchor": "spending long thinking budgets only on hard queries to cut token waste"
+    },
+    {
+      "term": "Staged Post-Training Pipeline (Mid-Train -> SFT -> DPO/RLVR)",
+      "plain_anchor": "separating knowledge injection, format teaching, and preference/verifier sharpening"
+    },
+    {
+      "term": "Chat-Template Train-Serve Parity",
+      "plain_anchor": "keeping special tokens and delimiters identical from training through production serving"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/smol-post-training-hybrid-thinking-and-chat-templates.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Dual-mode routing saves tokens when difficulty is known or accurately classified, but a poor router that sends hard queries to `/no_think` will drop accuracy.",
+    "source_sha256": "353589b8e89433bc0712cedda050b6b0cc7d77f4821549536d9dee2b933bf255"
+  },
+  "challenge": "Why not just serve two separate models—a tiny non-thinking model and a big thinking model? Serving two separate models doubles GPU memory footprints and complicates deployment; a single dual-mode model shares one weight footprint and KV prefix cache.",
+  "transfer": {
+    "scenario": "A legal search app runs a deep 10-minute case-law synthesis pipeline on every query—even when a lawyer just types 'find statute 402(b)'—making search feel unusable.",
+    "question": "What proxy trap caused this latency problem, and how does a dual-mode switch fix it without losing deep synthesis?"
+  },
+  "rubric": {
+    "strong": "Identifies optimizing peak complex-query quality while ignoring simple-query latency waste, prescribing a dual-mode fast-lookup vs. deep-synthesis switch with strict query routing.",
+    "partial": "Suggests making the deep pipeline faster without separating simple from complex queries.",
+    "misconception": "Claims every query benefits equally from maximum test-time compute."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

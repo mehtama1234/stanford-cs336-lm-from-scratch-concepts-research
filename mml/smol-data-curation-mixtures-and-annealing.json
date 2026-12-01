@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:smol-data-curation-mixtures-and-annealing",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
+  "title": "Why does saving your cleanest study material for the final stretch beat spreading it evenly?",
+  "question_and_purpose": "Why does upsampling scarce high-quality math and code data during late learning-rate decay lift final skill more than mixing it uniformly from day one?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "clean",
+    "noisy",
+    "stretch",
+    "settle",
+    "repeat"
+  ],
+  "layer_1_plain_answer": "Early in training, big weight updates mostly build broad language structure from noisy web text, so spending scarce clean math and code early gets washed out or forces too many repeats. Saving clean material for the final cooling stretch lets weights settle directly around the highest-signal examples. If clean data were unlimited, spreading it everywhere would work just as well.",
+  "why_ladder": {
+    "what_changed": "Multi-stage data curricula filter and deduplicate broad web text for early training, then sharply upsample scarce high-quality math, code, synthetic, and long-context data during late-stage learning-rate annealing.",
+    "why_it_helps": "During the final low-learning-rate decay phase, parameter updates settle into a local basin shaped heavily by the latest gradients; concentrating scarce high-signal tokens there maximizes retention without burning excessive repetition epochs early.",
+    "why_that_matters": "It extracts maximum capability from finite high-signal sample support without triggering verbatim memorization or losing broad web coverage.",
+    "fundamental_limit": "sample_support",
+    "simple_picture": "Studying for finals by reading broad background chapters all semester and saving the sharpest practice problem sets for the last two weeks right before the exam so the exact problem patterns stay fresh.",
+    "disproof_test": "Simulate a 2-domain run (90% noisy web, 10% scarce high-signal math/code) under decaying learning rate comparing static uniform mixing versus late-stage annealing at identical total high-signal tokens; if late annealing did not yield lower final high-signal error than static mixing, this explanation would be falsified."
+  },
+  "familiar_situation": {
+    "example": "Sanding wood with coarse grit first to shape the board and switching to scarce fine-grit paper only during the final finishing pass so fine grit is not wasted on rough bumps.",
+    "what_analogy_does_not_preserve": "Wood does not forget its coarse shape, whereas a neural network can suffer catastrophic forgetting of broad web knowledge if late annealing drops general web text to 0%."
+  },
+  "concepts": [
+    {
+      "word": "clean",
+      "meaning": "Scarce, high-signal curated math, code, textbook, and verified synthetic tokens."
+    },
+    {
+      "word": "noisy",
+      "meaning": "Abundant deduplicated web crawl text carrying broad world knowledge at lower signal density."
+    },
+    {
+      "word": "stretch",
+      "meaning": "The final 5-15% annealing phase where learning rate decays toward zero."
+    },
+    {
+      "word": "settle",
+      "meaning": "Weights converging into a sharp final basin dominated by late-stage gradients."
+    },
+    {
+      "word": "repeat",
+      "meaning": "Re-using the same scarce tokens too many times, causing diminishing returns and memorization."
+    }
+  ],
+  "relationships": [
+    "Deduplicating and filtering noisy web data raises baseline token signal before any mixing begins.",
+    "Early high learning rates overwrite fine details, wasting scarce clean tokens or forcing harmful repeats.",
+    "Upsampling clean data during the final cooling stretch lets weights settle directly on high-signal skills."
+  ],
+  "mechanism": [
+    "Extract clean text from web crawls, remove exact/fuzzy duplicates, and score quality with educational classifiers.",
+    "Train the bulk of the marathon on a broad, balanced mixture of deduplicated web, code, math, and multilingual text.",
+    "During the final 5-15% learning-rate decay (annealing), shift mixture weights sharply toward highest-quality math, code, and long-context data while retaining a general-web anchor.",
+    "Verify no held-out benchmark items leaked into the annealing mix via n-gram/embedding decontamination."
+  ],
+  "boundary": "If late annealing drops general web and multilingual text too aggressively (e.g., to 0%), the model overfits to narrow benchmarks and forgets broad factual knowledge.",
+  "precise_terms": [
+    {
+      "term": "Mid-Training / Late-Stage Annealing",
+      "plain_anchor": "upsampling scarce clean data during the final learning-rate cooling stretch"
+    },
+    {
+      "term": "Quality Filtering & MinHash Deduplication",
+      "plain_anchor": "removing noisy boilerplate and duplicate pages so every step learns fresh signal"
+    },
+    {
+      "term": "Data Repetition Diminishing Returns",
+      "plain_anchor": "shrinking gains when scarce clean tokens are repeated too many times"
+    },
+    {
+      "term": "Curriculum Mixture Scheduling",
+      "plain_anchor": "shifting domain weights across training stages instead of holding one static ratio"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/smol-data-curation-mixtures-and-annealing.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Late annealing sharpens skills present in the clean mix, but cannot substitute for missing foundational language coverage in the main pretraining body.",
+    "source_sha256": "9b5ad5494eca67deaf2b01258f6ea3f6aab701a1191a1e15b5925fca509682cf"
+  },
+  "challenge": "Doesn't changing the data mixture at the end just overfit to the annealing set? Only if the annealing mix is too narrow or repeated dozens of times; keeping a diverse general-web anchor preserves breadth while sharpening reasoning.",
+  "transfer": {
+    "scenario": "A chef-in-training has only 5 hours with a master pastry instructor during a 100-hour culinary bootcamp; spending all 5 hours on day one before learning basic knife skills wastes the master's fine tips.",
+    "question": "Why does scheduling the 5 master hours in the final week yield higher final dish quality, and what happens if the student ignores savory cooking completely that week?"
+  },
+  "rubric": {
+    "strong": "Connects late-stage fine-tuning to basin settling on scarce clean signal, and identifies forgetting of broad savory skills if the general anchor drops to zero.",
+    "partial": "Notes late timing keeps tips fresh without mentioning the forgetting boundary.",
+    "misconception": "Claims the timing of scarce high-quality practice has zero effect as long as total hours match."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

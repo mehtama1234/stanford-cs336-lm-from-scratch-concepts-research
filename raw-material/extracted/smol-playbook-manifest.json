@@ -1,0 +1,11 @@
+{
+  "slug": "hf-smol-training-playbook",
+  "title": "The Smol Training Playbook: The Secrets to Building World-Class LLMs (Hugging Face)",
+  "url": "https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook/raw/main/app/src/content/article.mdx",
+  "raw_sha256": "d07650af9aace18e478f9193167dc89d53d474ad9a40a1011ae1233a4fe3060b",
+  "extracted_path": "raw-material/extracted/hf-smol-training-playbook.mdx",
+  "extracted_sha256": "d07650af9aace18e478f9193167dc89d53d474ad9a40a1011ae1233a4fe3060b",
+  "bytes": 485045,
+  "lines": 5807,
+  "fetched_at": "2026-12-01T21:53:34+00:00"
+}

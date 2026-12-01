@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-12-01T22:03:55+00:00",
+  "lab_count": 4,
+  "labs": [
+    {
+      "lab_id": "lab01_ablation_signal_to_noise",
+      "topic": "Every Big Model Starts with a Small Ablation: Signal-to-Noise & Training Compass",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "sample_count_N": 500,
+        "mcq_chance_z_stat": 0.721,
+        "continuous_logloss_z_stat": 7.45,
+        "signal_to_noise_gain_x": 10.34
+      },
+      "takeaway": "At N=500 items, a real 2% gain on a chance-level quiz yields an invisible z=0.72 (<1.96), whereas continuous paired held-out log-loss detects it cleanly at z=7.45 (10.3x higher signal-to-noise)."
+    },
+    {
+      "lab_id": "lab02_data_mixture_annealing",
+      "topic": "The Art of Data Curation: Multi-Stage Mixtures, Deduplication & Mid-Training Annealing",
+      "fundamental_limit": "sample_support",
+      "metrics": {
+        "total_clean_budget_pct": 15.0,
+        "static_final_clean_error": 0.85,
+        "annealed_final_clean_error": 0.5315,
+        "error_reduction_pct": 37.5
+      },
+      "takeaway": "Using the exact same 15% total budget of scarce clean tokens, saving high-signal data for the final 15% annealing stretch cuts final clean-domain error by 37.5% (0.850 -> 0.532)."
+    },
+    {
+      "lab_id": "lab03_wsd_vs_cosine_schedule",
+      "topic": "Designing the Model Architecture & The Training Marathon: WSD Schedules, GQA, NoPE & Loss Spikes",
+      "fundamental_limit": "feedback_or_delay",
+      "metrics": {
+        "early_stop_50_cosine100_loss": 0.054,
+        "early_stop_50_wsd_branch_loss": 0.0318,
+        "early_stop_loss_reduction_x": 1.7,
+        "extended_150_cosine100_loss": 0.0107,
+        "extended_150_wsd_branch_loss": 0.03
+      },
+      "takeaway": "When a run stops early at step 50, a cosine schedule locked to T=100 stays under-cooled (loss 0.0540), whereas WSD branches into a 15-step cool-down and cuts loss 1.70x to 0.0318."
+    },
+    {
+      "lab_id": "lab04_hybrid_thinking_budget",
+      "topic": "Beyond Base Models: Dual-Mode Reasoning (/think vs. /no_think), SFT-to-RL Pipelines & Template Hygiene",
+      "fundamental_limit": "incentive_or_proxy_gap",
+      "metrics": {
+        "always_no_think_acc_pct": 80.7,
+        "always_think_acc_pct": 93.6,
+        "dual_mode_acc_pct": 93.6,
+        "always_think_total_tokens": 400000,
+        "dual_mode_total_tokens": 141000,
+        "dual_mode_token_savings_pct": 64.8
+      },
+      "takeaway": "On a 70/30 simple-to-hard workload, dual-mode /think + /no_think matches always-think accuracy (93.6% vs 80.7% direct-only) while slashing generated tokens by 64.8% (400,000 -> 141,000)."
+    }
+  ]
+}

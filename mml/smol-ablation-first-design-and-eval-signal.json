@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:smol-ablation-first-design-and-eval-signal",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
+  "title": "Why do small test runs lie when you grade them with hard multiple-choice exams?",
+  "question_and_purpose": "Why do small pilot models give misleading answers on hard quizzes unless you measure smooth prediction error against one frozen baseline?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "pilot",
+    "guess",
+    "smooth",
+    "baseline",
+    "noise"
+  ],
+  "layer_1_plain_answer": "On a hard multiple-choice quiz, a small pilot model mostly has to guess, so random luck drowns out real gains in noise. Tracking smooth prediction error across clean held-out text against one frozen baseline reveals true progress early. Hard quizzes only become reliable once the model grows well past random guessing.",
+  "why_ladder": {
+    "what_changed": "Ablation-first pretraining tests one variable at a time on a 1B/30B-100B proxy run using continuous held-out log-loss / bits-per-byte and early-emerging tasks instead of noisy chance-level benchmarks.",
+    "why_it_helps": "Continuous negative log-likelihood extracts smooth signal from every token instead of binary coin-flip pass/fail jumps near 25% chance, slashing measurement variance so genuine 1-2% data or architecture gains stand out cleanly.",
+    "why_that_matters": "It prevents false-positive or false-negative engineering bets before spending millions of GPU-hours on a flagship training marathon.",
+    "fundamental_limit": "sample_support",
+    "simple_picture": "Testing two new running shoes by timing a child's sprint to the tenth of a second (smooth signal) instead of checking whether they beat an Olympic qualifying time (0% pass rate for both shoes).",
+    "disproof_test": "Compare statistical power (t-statistic) to detect a true 2% quality improvement across 500 questions near 25% chance versus continuous cross-entropy loss across 500 held-out passages; if the discrete chance-level quiz had higher power than continuous log-loss, this explanation would be falsified."
+  },
+  "familiar_situation": {
+    "example": "A bakery testing two yeast recipes by measuring exact dough rise in millimeters instead of only checking whether loaves win first prize at a state fair.",
+    "what_analogy_does_not_preserve": "Dough rise maps monotonically to loaf volume, whereas lower validation cross-entropy on one domain can occasionally trade off against another domain unless stratified across web, code, and math slices."
+  },
+  "concepts": [
+    {
+      "word": "pilot",
+      "meaning": "A cheap small-scale ablation run (e.g., 1B params on 30B-100B tokens) testing one change."
+    },
+    {
+      "word": "guess",
+      "meaning": "Near-random multiple-choice accuracy where small models lack threshold capability."
+    },
+    {
+      "word": "smooth",
+      "meaning": "Continuous held-out cross-entropy / bits-per-byte error that improves monotonically with scale."
+    },
+    {
+      "word": "baseline",
+      "meaning": "A frozen control run sharing the exact tokenizer, seed, and compute budget."
+    },
+    {
+      "word": "noise",
+      "meaning": "Binomial sampling swings that hide real improvements on small discrete quizzes."
+    }
+  ],
+  "relationships": [
+    "Hard quizzes near random guess drown small-pilot improvements in binomial noise.",
+    "Continuous smooth log-loss measures progress on every token, lifting signal well above noise.",
+    "Testing one change against a frozen baseline prevents multi-variable confusion before full-scale runs."
+  ],
+  "mechanism": [
+    "Freeze a reproducible 1B/30B-100B baseline run with fixed tokenizer, batch size, and seeds.",
+    "Score candidate architecture or data changes with continuous bits-per-byte across stratified domain slices.",
+    "Track early-emerging benchmarks that already rise smoothly above chance at 1B scale.",
+    "Promote a change to the flagship marathon only after its gain clears measurement noise."
+  ],
+  "boundary": "Some emergent capabilities (like long-horizon tool use) only appear at larger scale, so small-pilot loss cannot replace full-scale validation of post-training behaviors.",
+  "precise_terms": [
+    {
+      "term": "Proxy Ablation Harness",
+      "plain_anchor": "a cheap 1B pilot run testing one variable at a time against a frozen baseline"
+    },
+    {
+      "term": "Continuous Bits-Per-Byte / Cross-Entropy",
+      "plain_anchor": "smooth per-token prediction error that avoids chance-level quiz noise"
+    },
+    {
+      "term": "Emergent Threshold Variance",
+      "plain_anchor": "high binomial guessing noise when a small model sits near random multiple-choice accuracy"
+    },
+    {
+      "term": "Stratified Domain Validation",
+      "plain_anchor": "measuring held-out loss separately on web, code, math, and multilingual text"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/smol-ablation-first-design-and-eval-signal.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Smooth loss gains at 1B/30B scale strongly predict pretraining perplexity, but do not guarantee identical rank order after heavy post-training RL.",
+    "source_sha256": "357080aa3bd6896ed52f45ad66e0c8c2e904ce6f89dbf5d377d861fc9aae46b6"
+  },
+  "challenge": "Doesn't validation loss sometimes disagree with downstream multiple-choice accuracy? Only when evaluating a single unstratified corpus or a contaminated benchmark; stratified held-out loss across matching domains tracks downstream skill closely.",
+  "transfer": {
+    "scenario": "A medical lab screens 20 candidate drugs using a tiny 10-patient trial whose only endpoint is a rare 1% side effect, then picks the winner by luck.",
+    "question": "Why is the rare binary endpoint unreliable here, and what continuous biomarker fixes the pilot screen?"
+  },
+  "rubric": {
+    "strong": "Identifies extreme binomial variance near a rare threshold and prescribes a continuous, monotonic biomarker measured against a frozen control group.",
+    "partial": "Says 10 patients is too small without proposing a continuous proxy signal.",
+    "misconception": "Claims binary outcomes are always more informative than continuous measurements in small pilots."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}
