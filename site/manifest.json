@@ -1,14 +1,15 @@
 {
   "files": {
-    "experiments.html": "1de5f960af133d98a27dd5440f6b61d319f7ba16fb81a2875b71f72f1f1ccd0c",
-    "index.html": "f2458c8d6e09fa87e0237cae330c52a74e5ec31236ec46e9e4d24a098f852bc4",
-    "packet-arithmetic-intensity-and-roofline.html": "1a78268912204645c5a7281a752bfdef7dcb137a76ebd7643d53901d872df153",
-    "packet-bpe-subword-compression.html": "570466ed44cb75c73b6e91f637718c2b16084a06639fd5d7984fb393e9db08fb",
-    "packet-chinchilla-compute-optimal-scaling.html": "7fc98ee8f8c4cfb84010f81b3fc51ab621a79334321f7984b4a1e098f6d729b2",
-    "packet-flash-attention-tiling.html": "889d327b7d63fee7705755ec10971afdce9e8622c4ae5e88659cf99242d6f0b1",
-    "packet-rlvr-verifiable-rewards.html": "e7aab499904094285962ac7effa077fe340cd27ba4d4fedce82c535ddd69825b",
-    "packet-sharded-parallelism-communication.html": "94efc85d3335507ceb87ade6cf0b9a6e6ea7625d6036addcef0970ba608490c6",
-    "reader.css": "8f93542a2dbec9e5918fa3e70fadcbccf3dc567144299d2aa50d0d5a3fdb962f",
-    "sources.html": "96291c8592b88b5a5b64973663c73eafc343486edc2c17a4f76082f47ac13f7d"
+    "earlier-index.html": "dea2ab6e561d370f0dda56f0c74ec257536d761210530c5b5544ca82b13f8b55",
+    "earlier-sources.html": "d1582cbec4c49ccb479587cdbca21b1bd0ef95fa057b2ad4dcbfe4e16274693d",
+    "experiments.html": "c436c1857092156679f0eab0b85c1565c8a47e6c157ce6b1404c56715c3dc9f2",
+    "learn.html": "d783b9cdb51d9e11cfa1c8db859eb92042912d61c1073162a10ece4ff975a460",
+    "packet-arithmetic-intensity-and-roofline.html": "756f0f0a3be8b5c3cfa31f5ba7769f12d816ef5a768cec185ad0d662fd4c2cb8",
+    "packet-bpe-subword-compression.html": "699ac61e62e20dc62e9403db48b0dbfec01cd0e4a482acc228450c8e673f2514",
+    "packet-chinchilla-compute-optimal-scaling.html": "64a5570259eb118bd6d5877f07c39693fed1d309e101f338515e9a2c1706778e",
+    "packet-flash-attention-tiling.html": "0e580f40c8b5830b7bbe95443395ced7a4b7f6bdd9062d4f9b9620eb0e4711a8",
+    "packet-rlvr-verifiable-rewards.html": "f11eb13d65bf193a875e67d08559cb6f1dd77533534acab54e943a995a113b26",
+    "packet-sharded-parallelism-communication.html": "4abf0fecceec5354846f354c9daf31a78f661b4c6b765bd84da25ad9b2fd4bbe",
+    "reader.css": "8f93542a2dbec9e5918fa3e70fadcbccf3dc567144299d2aa50d0d5a3fdb962f"
   }
 }

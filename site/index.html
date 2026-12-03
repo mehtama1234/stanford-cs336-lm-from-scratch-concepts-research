@@ -1,111 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Start — Stanford CS336 (Spring 2026)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
-  <link rel="stylesheet" href="reader.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stanford CS336</title>
+<link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-  <nav class="sd-nav">
-    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
-    <div>
-      <a href="index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="sources.html">Evidence Ledger</a>
-      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
-    </div>
-  </nav>
-  
-  <header class="sd-hero">
-    <div class="sd-wrap">
-      <div class="sd-kicker">Stanford University · Spring 2026</div>
-      <h1>What actually limits building a language model from bare bytes to reasoning?</h1>
-      <p class="sd-lead">Every stage hits a hard physical wall: symbol length, memory traffic, compute balance, data noise, and reward shortcuts.</p>
-      <div class="sd-stats">
-        <div class="sd-stat"><strong>6</strong><span>Validated Why-Ladder Packets</span></div>
-        <div class="sd-stat"><strong>5</strong><span>Fundamental Limits Covered</span></div>
-        <div class="sd-stat"><strong>3</strong><span>Zero-GPU Verification Labs</span></div>
-        <div class="sd-stat"><strong>13</strong><span>Pinned Primary Source Files</span></div>
-      </div>
-    </div>
-  </header>
-  <main class="sd-wrap">
-    <section class="sd-section">
-      <h2>First-Principles Pipeline</h2>
-      <svg class="sd-svg" viewBox="0 0 1160 220" role="img" aria-label="First-Principles Pipeline">
-  <rect x="0" y="0" width="1160" height="220" fill="none"/>
-  <g font-family="system-ui, sans-serif" font-size="14">
-    <rect x="28" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
-    <text x="48" y="80" font-weight="700" fill="currentColor">1. Pinned Sources</text>
-    <text x="48" y="106" fill="currentColor" opacity="0.8">Official lectures &amp; chapters</text>
-    <text x="48" y="130" fill="currentColor" opacity="0.8">SHA-256 verified on disk</text>
-    <line x1="268" y1="105" x2="318" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
-    <rect x="318" y="45" width="250" height="120" rx="12" fill="none" stroke="#b54524" stroke-width="2.5"/>
-    <text x="338" y="80" font-weight="700" fill="#b54524">2. 5-Rung Why-Ladder</text>
-    <text x="338" y="106" fill="currentColor" opacity="0.85">6 validated MML packets</text>
-    <text x="338" y="130" fill="currentColor" opacity="0.85">Everyday words to 6 limits</text>
-    <line x1="568" y1="105" x2="618" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
-    <rect x="618" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
-    <text x="638" y="80" font-weight="700" fill="currentColor">3. Zero-GPU Lab</text>
-    <text x="638" y="106" fill="currentColor" opacity="0.8">3 deterministic experiments</text>
-    <text x="638" y="130" fill="currentColor" opacity="0.8">Measured local reruns</text>
-    <line x1="858" y1="105" x2="908" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
-    <rect x="908" y="45" width="224" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
-    <text x="928" y="80" font-weight="700" fill="currentColor">4. Meaning Review</text>
-    <text x="928" y="106" fill="currentColor" opacity="0.8">Human gate + transfer</text>
-    <text x="928" y="130" fill="currentColor" opacity="0.8">Atlas-ready graph</text>
-  </g>
-</svg>
-    </section>
-    <section class="sd-section">
-      <h2>Core Concept Packets (Everyday Words First)</h2>
-      <div class="sd-grid"><a class="sd-card" href="packet-arithmetic-intensity-and-roofline.html">
-  <span class="sd-pill">waiting_or_movement</span>
-  <h3>Why Moving Data Limits Modern Hardware More Than Doing Math</h3>
-  <p>Why does a faster calculator often finish a big job no sooner than a slower one?</p>
-</a><a class="sd-card" href="packet-bpe-subword-compression.html">
-  <span class="sd-pill">information</span>
-  <h3>Why Subword Merging Beats Raw Characters and Fixed Dictionaries</h3>
-  <p>How can a reader keep messages short without ever getting stuck on a brand-new word?</p>
-</a><a class="sd-card" href="packet-chinchilla-compute-optimal-scaling.html">
-  <span class="sd-pill">sample_support</span>
-  <h3>Why Compute-Optimal Training Balances Model Size and Data Tokens Together</h3>
-  <p>With a fixed study budget, should you build a bigger notebook or read more examples?</p>
-</a><a class="sd-card" href="packet-flash-attention-tiling.html">
-  <span class="sd-pill">waiting_or_movement</span>
-  <h3>Why Tiled Online Attention Avoids Writing the Full Score Matrix</h3>
-  <p>How can you compare every item in a long list with every other item without running out of table space?</p>
-</a><a class="sd-card" href="packet-rlvr-verifiable-rewards.html">
-  <span class="sd-pill">incentive_or_proxy_gap</span>
-  <h3>Why Verifiable Outcome Checks Beat Learned Reward Proxies for Reasoning</h3>
-  <p>Why does checking the real final answer beat asking a judge how convincing an explanation sounds?</p>
-</a><a class="sd-card" href="packet-sharded-parallelism-communication.html">
-  <span class="sd-pill">boundary_constraint</span>
-  <h3>Why Sharding Optimizer States Beats Copying Every Weight Everywhere</h3>
-  <p>How can a team of small machines work on a blueprint too big for any single desk?</p>
-</a></div>
-    </section>
-  </main>
-
-  <footer class="sd-footer">
-    <div class="sd-wrap">
-      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
-      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
-    </div>
-  </footer>
-  <script>
-    (function () {
-      var btn = document.getElementById("themeToggle");
-      var saved = localStorage.getItem("sd-theme");
-      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-      btn.addEventListener("click", function () {
-        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", cur);
-        localStorage.setItem("sd-theme", cur);
-      });
-    })();
-  </script>
+<body class="sx-page">
+<main class="sx-wrap"><p class="sx-kicker">Course</p><h1 class="sx-h1">Stanford CS336</h1><p class="sx-lede">Source: The Spring 2026 lectures of Stanford CS336 as lecture code and slide text, with short concept notes and small re-runs of the lectures’ ideas.</p><ol class="sx-list" aria-label="The six units of the course">
+<li><p class="sx-item-lab">Unit 1 · lectures 1</p><h2 class="sx-item-name"><a class="sx-link" href="unit-1.html">From text to tokens</a></h2><p class="sx-item-text">A model cannot read letters or words as they are. It reads pieces, and the choice of piece sets how long its row is and how big its list is.</p></li>
+<li><p class="sx-item-lab">Unit 2 · lectures 2 and 6</p><h2 class="sx-item-name"><a class="sx-link" href="unit-2.html">Waiting on memory</a></h2><p class="sx-item-text">A fast chip often sits idle, waiting for numbers to arrive. Two ideas say when that happens and how to cut the trips.</p></li>
+<li><p class="sx-item-lab">Unit 3 · lectures 9</p><h2 class="sx-item-name"><a class="sx-link" href="unit-3.html">Spending a fixed budget</a></h2><p class="sx-item-text">A training run has one budget of compute: more model leaves less for data, and a giant run is planned from small ones.</p></li>
+<li><p class="sx-item-lab">Unit 4 · lectures 7</p><h2 class="sx-item-name"><a class="sx-link" href="unit-4.html">Training on many GPUs</a></h2><p class="sx-item-text">Chips are joined by links of very different speeds, and the training state has to fit on each chip.</p></li>
+<li><p class="sx-item-lab">Unit 5 · lectures 13 and 14</p><h2 class="sx-item-name"><a class="sx-link" href="unit-5.html">Data before the model</a></h2><p class="sx-item-text">Before a model reads anything, someone chooses what it reads. Keep the pages that look like good examples, and keep one copy of each page that repeats.</p></li>
+<li><p class="sx-item-lab">Unit 6 · lectures 15 and 16</p><h2 class="sx-item-name"><a class="sx-link" href="unit-6.html">Reasoning from checkable rewards</a></h2><p class="sx-item-text">Reward answers that can be checked, then score each answer against its own group.</p></li>
+</ol><h2 class="sx-h2">Earlier notes</h2><ul class="sx-notes"><li><a class="sx-link" href="earlier-index.html">Start — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="experiments.html">Zero-GPU Lab — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="earlier-sources.html">Evidence Ledger — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="learn.html">stanford-cs336-lm-from-scratch-concepts-research — Active Learning Workbench</a></li><li><a class="sx-link" href="packet-arithmetic-intensity-and-roofline.html">Why Moving Data Limits Modern Hardware More Than Doing Math — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="packet-bpe-subword-compression.html">Why Subword Merging Beats Raw Characters and Fixed Dictionaries — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="packet-chinchilla-compute-optimal-scaling.html">Why Compute-Optimal Training Balances Model Size and Data Tokens Together — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="packet-flash-attention-tiling.html">Why Tiled Online Attention Avoids Writing the Full Score Matrix — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="packet-rlvr-verifiable-rewards.html">Why Verifiable Outcome Checks Beat Learned Reward Proxies for Reasoning — Stanford CS336 (Spring 2026)</a></li><li><a class="sx-link" href="packet-sharded-parallelism-communication.html">Why Sharding Optimizer States Beats Copying Every Weight Everywhere — Stanford CS336 (Spring 2026)</a></li></ul><p class="sx-item-text"><a class="sx-link" href="sources.html">Sources</a></p></main>
 </body>
 </html>

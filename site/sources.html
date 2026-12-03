@@ -1,54 +1,101 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Evidence Ledger — Stanford CS336 (Spring 2026)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
-  <link rel="stylesheet" href="reader.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sources · Stanford CS336</title>
+<link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-  <nav class="sd-nav">
-    <div class="sd-brand"><a href="index.html">Stanford CS336 (Spring 2026)</a></div>
-    <div>
-      <a href="index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="sources.html">Evidence Ledger</a>
-      <button class="sd-btn" id="themeToggle" type="button">Theme</button>
-    </div>
-  </nav>
-  
-  <header class="sd-hero">
-    <div class="sd-wrap">
-      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
-      <h1>Pinned Sources &amp; Review Gate</h1>
-      <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="https://cs336.stanford.edu/">https://cs336.stanford.edu/</a></p>
-    </div>
-  </header>
-  <main class="sd-wrap"><section class="sd-section">
-    <table class="sd-table">
-      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
-      <tbody><tr><td>course_concept:cs336-arithmetic-intensity-roofline</td><td><code>raw-material/sources/lecture_02.py</code></td><td><code>f731b3849afc970a...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs336-bpe-subword-compression</td><td><code>raw-material/sources/lecture_01.py</code></td><td><code>a7d47339eab88967...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs336-chinchilla-scaling-laws</td><td><code>raw-material/sources/lecture_09.txt</code></td><td><code>95b4a84cd07157e9...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs336-flash-attention-tiling</td><td><code>raw-material/sources/lecture_06.py</code></td><td><code>4be1200d93d1f389...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs336-rlvr-verifiable-rewards</td><td><code>raw-material/sources/lecture_16.txt</code></td><td><code>abfabd5a3bfa17b9...</code></td><td>draft_awaiting_meaning_review</td></tr><tr><td>course_concept:cs336-sharded-parallelism-communication</td><td><code>raw-material/sources/lecture_07.py</code></td><td><code>7cdec6c6e2b78afd...</code></td><td>draft_awaiting_meaning_review</td></tr></tbody>
-    </table>
-  </section></main>
-
-  <footer class="sd-footer">
-    <div class="sd-wrap">
-      <strong>Stanford CS336: Language Modeling from Scratch (Spring 2026)</strong> · Source-pinned first-principles research lab.
-      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
-    </div>
-  </footer>
-  <script>
-    (function () {
-      var btn = document.getElementById("themeToggle");
-      var saved = localStorage.getItem("sd-theme");
-      if (saved === "dark") document.documentElement.setAttribute("data-theme", "dark");
-      btn.addEventListener("click", function () {
-        var cur = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        document.documentElement.setAttribute("data-theme", cur);
-        localStorage.setItem("sd-theme", cur);
-      });
-    })();
-  </script>
+<body class="sx-page">
+<main class="sx-wrap"><p class="sx-kicker">Stanford CS336</p><h1 class="sx-h1">Sources</h1><p class="sx-lede">Source: The Spring 2026 lectures of Stanford CS336 as lecture code and slide text, with short concept notes and small re-runs of the lectures’ ideas.</p><section aria-label="Notes"><ul class="sx-notes"><li>The units are our grouping of neighbouring lectures; the course does not name them.</li><li>Lectures 8, 11 and 12 are not in the material, so no page draws them.</li><li>Numbers marked as a re-run come from small runs of our own that repeat a lecture's idea; they are not the lecture's output.</li><li>The lectures are slides and code, so most plots in them are images we do not hold; those numbers are Not stated here.</li><li>Everyday pictures are analogies: each keeps the mechanism and drops detail.</li><li>Every limit is our reading unless the concept note names it.</li></ul></section><section aria-label="Reference"><div class="sx-table-wrap"><table class="sx-table"><caption>Reference</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Year of the course</td><td>2,026</td><td></td><td>README.md</td><td>Stanford CS336: Language Modeling from Scratch (Spring 2026)</td></tr>
+</tbody></table></div></section><section aria-label="From text to tokens"><h2 class="sx-h2">Unit 1 · From text to tokens</h2><div class="sx-table-wrap"><table class="sx-table"><caption>From text to tokens</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Why neither bytes nor words make a good piece: Values one byte can hold</td><td>256 values</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>a byte can represent 256 values</td></tr>
+<tr><td>Why neither bytes nor words make a good piece: Compression ratio of the byte tokenizer</td><td>1 bytes per token</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>assert compression_ratio == 1</td></tr>
+<tr><td>Why neither bytes nor words make a good piece: Unicode characters, roughly</td><td>150 thousand characters</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>approximately 150K Unicode characters (the lecture says &quot;approximately&quot;; the page keeps it as a rough figure)</td></tr>
+<tr><td>Merging the pair seen more than any other: Symbols every merge list starts from</td><td>256 symbols</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>for x in range(256) (the training code starts the vocabulary with one entry per byte)</td></tr>
+<tr><td>Merging the pair seen more than any other: Merges in the lecture's training example</td><td>3 merges</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>train_bpe(string, num_merges=3)</td></tr>
+<tr><td>Merging the pair seen more than any other: Bytes in the lecture's rule of thumb</td><td>1,000 bytes</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>1000 bytes → ~250 tokens (the lecture writes &quot;~250&quot;, a rough figure, not a measured run)</td></tr>
+<tr><td>Merging the pair seen more than any other: Tokens in the lecture's rule of thumb</td><td>250 tokens, roughly</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>1000 bytes → ~250 tokens</td></tr>
+<tr><td>Merging the pair seen more than any other: Merges in our re-run</td><td>32 merges</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>32 greedy byte-pair merges compressed</td></tr>
+<tr><td>Merging the pair seen more than any other: Raw bytes in our re-run text</td><td>2,040 bytes</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>compressed 2040 raw bytes to 424 tokens (4.81x shorter sequence) (a repeated sentence, not real web text)</td></tr>
+<tr><td>Merging the pair seen more than any other: Tokens after 32 merges in our re-run</td><td>424 tokens</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>compressed 2040 raw bytes to 424 tokens (4.81x shorter sequence)</td></tr>
+<tr><td>Merging the pair seen more than any other: How many times shorter, in our re-run</td><td>4.81 times shorter</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>compressed 2040 raw bytes to 424 tokens (4.81x shorter sequence)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Waiting on memory"><h2 class="sx-h2">Unit 2 · Waiting on memory</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Waiting on memory</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Work per byte decides whether you wait: Chip speed of the H100 in the lecture</td><td>989.5 trillion operations per second</td><td>Our reading</td><td>raw-material/sources/lecture_02.py</td><td>h100_flop_per_sec == 1979e12 / 2 (the lecture halves the datasheet figure because it does not use sparsity)</td></tr>
+<tr><td>Work per byte decides whether you wait: Memory speed of the H100 in the lecture</td><td>3.35 TB/s</td><td>From the lecture code</td><td>raw-material/sources/lecture_06.py</td><td>3.35 TB/s</td></tr>
+<tr><td>Work per byte decides whether you wait: Work the H100 can do per byte moved</td><td>295.4 operations per byte</td><td>Our reading</td><td>raw-material/sources/lecture_02.py</td><td>h100_accelerator_intensity = h100_flop_per_sec / h100_bytes_per_sec (the chip speed divided by the memory speed)</td></tr>
+<tr><td>Work per byte decides whether you wait: Work per byte of a ReLU</td><td>0.25 operations per byte</td><td>Our reading</td><td>raw-material/sources/lecture_02.py</td><td># ~1/4 (one comparison for four bytes moved)</td></tr>
+<tr><td>Work per byte decides whether you wait: Work per byte of a dot product</td><td>0.5 operations per byte, about</td><td>Our reading</td><td>raw-material/sources/lecture_02.py</td><td># ~1/2</td></tr>
+<tr><td>Work per byte decides whether you wait: Work per byte of a matrix-vector product</td><td>1 operation per byte, about</td><td>Our reading</td><td>raw-material/sources/lecture_02.py</td><td># ~1 @inspect arithmetic_intensity</td></tr>
+<tr><td>Work per byte decides whether you wait: Side of the matrices in the lecture's multiply</td><td>1,024 numbers per side</td><td>From the lecture code</td><td>raw-material/sources/lecture_02.py</td><td>n = 1024</td></tr>
+<tr><td>Work per byte decides whether you wait: Work per byte of that matrix multiply</td><td>341.3 operations per byte</td><td>Our reading</td><td>raw-material/sources/lecture_02.py</td><td># ~n/3 (the lecture writes n/3; with n of 1024 it is about 341)</td></tr>
+<tr><td>Work per byte decides whether you wait: Share of promised speed the lecture calls quite good</td><td>0.5 share of the promised speed</td><td>From the lecture code</td><td>raw-material/sources/lecture_02.py</td><td>0.5 is quite good</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Speed-up the lecture expects from fusing softmax</td><td>4 times faster, in principle</td><td>From the lecture code</td><td>raw-material/sources/lecture_06.py</td><td>speedup of 4x!</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Register speed on the H100, a rough estimate</td><td>401 TB/s, rough</td><td>From the lecture code</td><td>raw-material/sources/lecture_06.py</td><td>~401 TB/s (the lecture notes these figures are rough and online sources differ)</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Shared-memory speed on the H100, a rough estimate</td><td>33 TB/s, rough</td><td>From the lecture code</td><td>raw-material/sources/lecture_06.py</td><td>~33 TB/s</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Second-level cache speed on the H100, a rough estimate</td><td>12 TB/s, rough</td><td>From the lecture code</td><td>raw-material/sources/lecture_06.py</td><td>~12 TB/s</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Main-memory speed on the H100</td><td>3.35 TB/s</td><td>From the lecture code</td><td>raw-material/sources/lecture_06.py</td><td>3.35 TB/s</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Sequence length in our attention re-run</td><td>4,096 tokens</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>At sequence length N=4096</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Score table written to main memory without tiling</td><td>32 MB</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>from 32.0 MB to 1.0 MB (32x reduction) (the table is N by N numbers at 2 bytes each)</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: Output written to main memory with tiling</td><td>1 MB</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>from 32.0 MB to 1.0 MB (32x reduction)</td></tr>
+<tr><td>Fusing and tiling: read once, use many times: How many times less is written</td><td>32 times less</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>from 32.0 MB to 1.0 MB (32x reduction)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Spending a fixed budget"><h2 class="sx-h2">Unit 3 · Spending a fixed budget</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Spending a fixed budget</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Bigger model or more data, for the same compute: Compute per parameter per token</td><td>6 operations</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>(C = 6 N D)</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Model size in the lecture's example</td><td>70 billion parameters</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>70B parameter model should be trained on ~1.4T tokens</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Tokens in the lecture's example</td><td>1.4 trillion tokens, roughly</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>70B parameter model should be trained on ~1.4T tokens</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Tokens per parameter the lecture calls roughly right</td><td>20 tokens per parameter</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>D = 20 N is roughly optimal</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Compute for 70 billion parameters on 1 trillion tokens</td><td>420,000,000,000,000,000,000,000 operations</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>70B parameters on 1T tokens = 4.2e23 FLOPs</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Compute held fixed in our re-run</td><td>1,000,000,000,000,000,000 operations</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>Fixed-Compute (1e18 FLOPs)</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Loss with a huge model and little data, our re-run</td><td>3.825 loss</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[2].bars[0].value</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Loss with a balanced split, our re-run</td><td>3.549 loss</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[2].bars[1].value</td></tr>
+<tr><td>Bigger model or more data, for the same compute: Loss with a tiny model and lots of data, our re-run</td><td>3.714 loss</td><td>Re-run of the lecture's idea</td><td>experiments/results/summary.json</td><td>json: experiments[2].bars[2].value</td></tr>
+<tr><td>Predict the big run from small ones: Budget of the run the lecture wants to predict</td><td>10,000,000,000,000,000,000,000,000 operations</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>if you had 1e25 FLOPs of compute</td></tr>
+<tr><td>Predict the big run from small ones: Top small-run budget the lecture suggests</td><td>1,000,000,000,000,000,000,000,000 operations</td><td>From the lecture code</td><td>raw-material/sources/lecture_01.py</td><td>(e.g., up to 1e24 FLOPs)</td></tr>
+<tr><td>Predict the big run from small ones: How many times bigger the target is</td><td>10 times</td><td>Our reading</td><td>raw-material/sources/lecture_01.py</td><td>(e.g., up to 1e24 FLOPs) (the target budget divided by the largest small run)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Training on many GPUs"><h2 class="sx-h2">Unit 4 · Training on many GPUs</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Training on many GPUs</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Data moves slower the farther it travels: Main-memory speed of a B200</td><td>8 TB/s</td><td>From the lecture code</td><td>raw-material/sources/lecture_07.py</td><td>HBM was 8 TB/s</td></tr>
+<tr><td>Data moves slower the farther it travels: Link speed between GPUs in one node</td><td>1.8 TB/s</td><td>From the lecture code</td><td>raw-material/sources/lecture_07.py</td><td>NVLink 5.0 gets 1.8 TB/s</td></tr>
+<tr><td>Data moves slower the farther it travels: Link speed between nodes in a pod</td><td>0.05 TB/s, about</td><td>From the lecture code</td><td>raw-material/sources/lecture_07.py</td><td>~0.05 TB/s</td></tr>
+<tr><td>Data moves slower the farther it travels: Link speed between nodes on plain Ethernet</td><td>200 MB/s, about</td><td>From the lecture code</td><td>raw-material/sources/lecture_07.py</td><td>Ethernet (~200 MB/s)</td></tr>
+<tr><td>Data moves slower the farther it travels: Plain Ethernet link speed in TB/s</td><td>0 TB/s, about</td><td>Our reading</td><td>raw-material/sources/lecture_07.py</td><td>Ethernet (~200 MB/s) (the same speed in the unit the other links use)</td></tr>
+<tr><td>Data moves slower the farther it travels: How many times faster the in-node link is than the between-node link</td><td>36 times</td><td>Our reading</td><td>raw-material/sources/lecture_07.py</td><td>~0.05 TB/s (1.8 divided by 0.05)</td></tr>
+<tr><td>Data moves slower the farther it travels: GPUs per node</td><td>8 GPUs</td><td>From the lecture code</td><td>raw-material/sources/lecture_07.py</td><td>8 GPUs per node</td></tr>
+<tr><td>Data moves slower the farther it travels: GPUs in one NVLink domain of a GB200 rack</td><td>72 GPUs</td><td>From the lecture code</td><td>raw-material/sources/lecture_07.py</td><td>72 GPUs in one NVLink domain</td></tr>
+<tr><td>Share the state instead of copying it: GPUs in the lecture's example</td><td>4 GPUs</td><td>From the lecture code</td><td>raw-material/sources/lecture_07.py</td><td>total number of devices (e.g., 4)</td></tr>
+<tr><td>Share the state instead of copying it: Share of the training state each GPU keeps when sharded over 4</td><td>0.25 share</td><td>Our reading</td><td>raw-material/sources/lecture_07.py</td><td>total number of devices (e.g., 4) (each of 4 GPUs keeps one slice)</td></tr>
+<tr><td>Share the state instead of copying it: Data an all-reduce sends per GPU, in sizes of the data</td><td>6 times the data size</td><td>Our reading</td><td>raw-material/sources/lecture_07.py</td><td>size_bytes * 2 * (world_size - 1) (2 times (4 minus 1))</td></tr>
+<tr><td>Share the state instead of copying it: Data a reduce-scatter sends per GPU, in sizes of the data</td><td>3 times the data size</td><td>Our reading</td><td>raw-material/sources/lecture_07.py</td><td>data_bytes * (world_size - 1) (4 minus 1)</td></tr>
+</tbody></table></div></section>
+<section aria-label="Data before the model"><h2 class="sx-h2">Unit 5 · Data before the model</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Data before the model</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Keep what looks like the good examples: Perplexity cut-off in the maths-text filter</td><td>15,000 perplexity</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>keep if perplexity &lt; 15000</td></tr>
+<tr><td>Keep what looks like the good examples: Classifier threshold when the page is maths</td><td>0.17 score</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>threshold is 0.17 if math</td></tr>
+<tr><td>Keep what looks like the good examples: Classifier threshold when the page is not maths</td><td>0.8 score</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>0.8 if no math</td></tr>
+<tr><td>Keep what looks like the good examples: Tokens the filter kept</td><td>14.7 billion tokens</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>produced 14.7B tokens</td></tr>
+<tr><td>Keep what looks like the good examples: Model size trained on them</td><td>1.4 billion parameters</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>used to train 1.4B models</td></tr>
+<tr><td>Keep what looks like the good examples: How much more data the beaten models saw</td><td>20 times</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>models trained on 20x data</td></tr>
+<tr><td>Keep what looks like the good examples: Score of the model on all code, after 96 thousand steps</td><td>12.19 % as the lecture labels it, &quot;performance&quot;</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>performance: 12.19% after 96K steps</td></tr>
+<tr><td>Keep what looks like the good examples: Steps for that model</td><td>96 thousand steps</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>performance: 12.19% after 96K steps</td></tr>
+<tr><td>Keep what looks like the good examples: Score of the model on filtered code, after 36 thousand steps</td><td>17.68 % as the lecture labels it, &quot;performance&quot;</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>performance: 17.68% after 36K steps</td></tr>
+<tr><td>Keep what looks like the good examples: Steps for that model</td><td>36 thousand steps</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>performance: 17.68% after 36K steps</td></tr>
+<tr><td>Keep what looks like the good examples: Points the filtered model scores higher</td><td>5.49 percentage points</td><td>Our reading</td><td>raw-material/sources/lecture_14.py</td><td>performance: 17.68% after 36K steps (17.68 minus 12.19)</td></tr>
+<tr><td>Remove the repeats before training: Times one product description repeats in one web crawl</td><td>61,036 times</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>repeated 61,036 times in C4</td></tr>
+<tr><td>Remove the repeats before training: Other descriptions repeated this often</td><td> times</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>repeated 61,036 times in C4 (the lecture names one description, so how many others repeat this often is a gap)</td></tr>
+<tr><td>Remove the repeats before training: Sentences in a span the lecture removes as a repeat</td><td>3 sentences</td><td>From the lecture code</td><td>raw-material/sources/lecture_14.py</td><td>Item: 3-sentence spans</td></tr>
+</tbody></table></div></section>
+<section aria-label="Reasoning from checkable rewards"><h2 class="sx-h2">Unit 6 · Reasoning from checkable rewards</h2><div class="sx-table-wrap"><table class="sx-table"><caption>Reasoning from checkable rewards</caption><thead><tr><th scope="col">Label</th><th scope="col">Value</th><th scope="col">Tag</th><th scope="col">Source</th><th scope="col">Where in the source</th></tr></thead><tbody>
+<tr><td>Reward an answer you can check: Kinds of reward in the R1-zero setup</td><td>2 kinds</td><td>Our reading</td><td>raw-material/sources/lecture_16.txt</td><td>Accuracy rewards (is it correct?) (accuracy rewards and format rewards, counted from the slide)</td></tr>
+<tr><td>Reward an answer you can check: Questions in the small reasoning bootstrap set</td><td>1 thousand questions</td><td>From the lecture code</td><td>raw-material/sources/lecture_16.txt</td><td>1k Math and science questions</td></tr>
+<tr><td>Reward an answer you can check: Reasoning traces used to teach a smaller model</td><td>800 thousand traces</td><td>From the lecture code</td><td>raw-material/sources/lecture_16.txt</td><td>CoT traces (800k!)</td></tr>
+<tr><td>Reward an answer you can check: Non-verifiable reasoning examples in the last fine-tuning step</td><td>600 thousand examples</td><td>From the lecture code</td><td>raw-material/sources/lecture_16.txt</td><td>use V3 as a judge (600k)</td></tr>
+<tr><td>Reward an answer you can check: General examples in the last fine-tuning step</td><td>200 thousand examples</td><td>From the lecture code</td><td>raw-material/sources/lecture_16.txt</td><td>V3 SFT dataset (200k)</td></tr>
+<tr><td>Score each answer against its own group: Clip range in the PPO code the lecture reads</td><td>0.2 ratio</td><td>From the lecture code</td><td>raw-material/sources/lecture_16.txt</td><td>Cliprange=0.2</td></tr>
+<tr><td>Score each answer against its own group: Small number added to the spread to keep the division safe</td><td>0 added to the standard deviation</td><td>From the lecture code</td><td>raw-material/sources/lecture_16.txt</td><td>just the 1e-4</td></tr>
+<tr><td>Score each answer against its own group: Epochs in the last fine-tuning step</td><td>2 epochs</td><td>From the lecture code</td><td>raw-material/sources/lecture_16.txt</td><td>SFT step, 2 epochs</td></tr>
+</tbody></table></div></section></main>
+<nav class="sx-nav" aria-label="Pages"><a href="index.html">Stanford CS336</a></nav>
 </body>
 </html>
