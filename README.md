@@ -17,7 +17,7 @@ python3 scripts/verify_site.py
 
 ## Website
 
-`site/index.html` is the course's start page, built from the signal-desk-ui kit: one page for each of the six units, a sources page with every number of the course packet, its source and where in it, and the kit's own CSS, one script and fonts in `site/assets/`. It makes no network request. The older notes (the packet pages, the lab, the evidence ledger, `learn.html`) stay in `site/` and are listed on the start page under "Earlier notes".
+`site/index.html` is the course's start page, built from the signal-desk-ui kit: one page for each of the six units, a sources page with every number of the course packet, its source and where in it, and the kit's own CSS, one script and fonts in `site/sd-kit/`. It makes no network request. The older notes (the packet pages, the lab, the evidence ledger, `learn.html`) stay in `site/` and are listed on the start page under "Earlier notes".
 
 To rebuild it, with a signal-desk-ui checkout beside this one (run `npm ci` there once):
 
