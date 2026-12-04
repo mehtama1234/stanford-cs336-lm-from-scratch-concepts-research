@@ -168,11 +168,11 @@ def page_shell(title: str, meta: dict, body: str) -> str:
 </head>
 <body>
   <nav class="sd-nav">
-    <div class="sd-brand"><a href="index.html">{esc(meta["short_title"])}</a></div>
+    <div class="sd-brand"><a href="earlier-index.html">{esc(meta["short_title"])}</a></div>
     <div>
-      <a href="index.html">Start</a>
+      <a href="earlier-index.html">Start</a>
       <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="sources.html">Evidence Ledger</a>
+      <a href="earlier-sources.html">Evidence Ledger</a>
       <button class="sd-btn" id="themeToggle" type="button">Theme</button>
     </div>
   </nav>
@@ -295,7 +295,7 @@ def main() -> int:
     </section>
   </main>
 """
-    (SITE / "index.html").write_text(page_shell("Start", meta, index_body), encoding="utf-8")
+    (SITE / "earlier-index.html").write_text(page_shell("Start", meta, index_body), encoding="utf-8")
 
     for p in packets:
         wl = p["why_ladder"]
@@ -401,7 +401,7 @@ def main() -> int:
     </table>
   </section></main>
 """
-    (SITE / "sources.html").write_text(page_shell("Evidence Ledger", meta, src_body), encoding="utf-8")
+    (SITE / "earlier-sources.html").write_text(page_shell("Evidence Ledger", meta, src_body), encoding="utf-8")
 
     manifest = {"files": {}}
     for f in sorted(SITE.glob("*")):
