@@ -1,0 +1,3 @@
+SOURCE_URL: https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook
+
+The Smol Training Playbook - a Hugging Face Space by HuggingFaceTB HuggingFaceTB / smol-training-playbook Like 3.42k Fetching metadata from the HF Docker repository... Refreshing
