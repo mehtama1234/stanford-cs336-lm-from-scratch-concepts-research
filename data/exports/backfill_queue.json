@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-07T21:07:15+00:00",
+  "generated_at": "2026-12-07T22:09:45+00:00",
   "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
   "source_type": "course",
   "drive_subfolder": "stanford-cs336-lm-from-scratch-concepts-research",
   "files_scanned": 18,
-  "new_files": 1,
+  "new_files": 0,
   "changed_files": 0,
-  "unchanged_files": 17,
+  "unchanged_files": 18,
   "existing_mml_packets": 4,
   "cluster_count": 3,
   "wave_size": 4,
@@ -14,37 +14,13 @@
     {
       "wave": 1,
       "clusters": [
-        "raw-material",
         "analysis",
+        "raw-material",
         "research-deep-surveys"
       ]
     }
   ],
   "clusters": [
-    {
-      "cluster": "raw-material",
-      "file_count": 7,
-      "new_or_changed": 1,
-      "total_kb": 61.4,
-      "has_mml_packet": false,
-      "needs_action": true,
-      "sample_files": [
-        "raw-material/auto-ingested/https-huggingface-co-spaces-huggingfacetb-smol-training-playbook.txt",
-        "raw-material/sources/lecture_03.txt",
-        "raw-material/sources/lecture_04.txt",
-        "raw-material/sources/lecture_05.txt",
-        "raw-material/sources/lecture_09.txt"
-      ],
-      "all_files": [
-        "raw-material/auto-ingested/https-huggingface-co-spaces-huggingfacetb-smol-training-playbook.txt",
-        "raw-material/sources/lecture_03.txt",
-        "raw-material/sources/lecture_04.txt",
-        "raw-material/sources/lecture_05.txt",
-        "raw-material/sources/lecture_09.txt",
-        "raw-material/sources/lecture_15.txt",
-        "raw-material/sources/lecture_16.txt"
-      ]
-    },
     {
       "cluster": "analysis",
       "file_count": 7,
@@ -67,6 +43,30 @@
         "analysis/why-ladder/flash-attention-tiling.md",
         "analysis/why-ladder/rlvr-verifiable-rewards.md",
         "analysis/why-ladder/sharded-parallelism-communication.md"
+      ]
+    },
+    {
+      "cluster": "raw-material",
+      "file_count": 7,
+      "new_or_changed": 0,
+      "total_kb": 61.4,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "raw-material/auto-ingested/https-huggingface-co-spaces-huggingfacetb-smol-training-playbook.txt",
+        "raw-material/sources/lecture_03.txt",
+        "raw-material/sources/lecture_04.txt",
+        "raw-material/sources/lecture_05.txt",
+        "raw-material/sources/lecture_09.txt"
+      ],
+      "all_files": [
+        "raw-material/auto-ingested/https-huggingface-co-spaces-huggingfacetb-smol-training-playbook.txt",
+        "raw-material/sources/lecture_03.txt",
+        "raw-material/sources/lecture_04.txt",
+        "raw-material/sources/lecture_05.txt",
+        "raw-material/sources/lecture_09.txt",
+        "raw-material/sources/lecture_15.txt",
+        "raw-material/sources/lecture_16.txt"
       ]
     },
     {
