@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:sharded-parallelism-and-distributed-scaling",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
+  "title": "Why do giant models split their memory across GPUs instead of copying everything everywhere?",
+  "question_and_purpose": "Why does splitting optimizer states and weights across GPUs let huge models train without blowing up memory or adding extra network traffic?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "notebook",
+    "split",
+    "copy",
+    "share",
+    "wire"
+  ],
+  "layer_1_plain_answer": "A giant model's training notebook is far too heavy for one GPU to hold alone. If every GPU keeps a full copy, memory fills up long before the model gets big. Splitting the notebook across GPUs and fetching each page only when needed fits huge models while keeping wire traffic the same.",
+  "why_ladder": {
+    "what_changed": "FSDP/ZeRO replaces replicated Data Parallelism (DDP `all-reduce`) with sharded state across ranks, running `all-gather` just before a layer computes and `reduce-scatter` right after, paired with Tensor Parallelism inside fast NVLink nodes and Pipeline Parallelism across slower links.",
+    "why_it_helps": "Sharding weights, gradients, and Adam states across $N$ GPUs cuts per-GPU static memory by $N\\times$, and because `all-reduce` equals `reduce-scatter` plus `all-gather`, FSDP transfers the exact same total bytes while overlapping communication with compute.",
+    "why_that_matters": "It removes the single-GPU HBM capacity ceiling so multi-billion-parameter models can train across clusters matched to each interconnect's speed.",
+    "fundamental_limit": "boundary_constraint",
+    "simple_picture": "Eight musicians sharing one giant orchestral score by each holding 1/8th of the pages and passing only the current measure around the table as they play.",
+    "disproof_test": "Train a model whose AdamW training state exceeds single-GPU HBM across 8 GPUs under replicated DDP versus sharded FSDP/ZeRO-3; if replicated DDP fits within the same per-GPU HBM limit without sharding or CPU offloading, the memory-boundary explanation is falsified."
+  },
+  "familiar_situation": {
+    "example": "A warehouse team splitting a 10,000-page parts catalog across 10 desks so each clerk only stores 1,000 pages and radios for the needed page on demand.",
+    "what_analogy_does_not_preserve": "Clerks only fetch pages occasionally, whereas FSDP gathers and scatters gigabytes on every layer and depends on asynchronous CUDA streams to hide wire latency behind matrix multiplies."
+  },
+  "concepts": [
+    {
+      "word": "notebook",
+      "meaning": "The combined parameters, gradients, and FP32 Adam optimizer states required to train a model."
+    },
+    {
+      "word": "split",
+      "meaning": "Sharding tensors across GPUs so each rank stores only 1/N of the state."
+    },
+    {
+      "word": "copy",
+      "meaning": "Replicating the entire model and optimizer state on every GPU, as in standard DDP."
+    },
+    {
+      "word": "share",
+      "meaning": "Using all-gather and reduce-scatter collectives to assemble and average slices on the fly."
+    },
+    {
+      "word": "wire",
+      "meaning": "The GPU interconnect (fast intra-node NVLink vs slower inter-node InfiniBand)."
+    }
+  ],
+  "relationships": [
+    "Keeping a full copy of the training notebook on every GPU hits the single-GPU memory wall.",
+    "Splitting the notebook across GPUs shrinks per-device memory by the cluster size.",
+    "Smart collectives share slices over the wire during compute without increasing total bytes sent."
+  ],
+  "mechanism": [
+    "Partition parameters, gradients, and Adam states evenly across N data-parallel ranks.",
+    "Prefetch each layer's weights via all-gather right before forward and backward computation.",
+    "Run reduce-scatter on gradients after backward so each rank updates only its own shard.",
+    "Place width-split Tensor Parallelism on fast intra-node NVLink and depth-split Pipeline Parallelism across nodes."
+  ],
+  "boundary": "If Tensor Parallelism is placed across slow inter-node Ethernet or if FSDP cannot overlap all-gather with compute, wire latency stalls the GPUs.",
+  "precise_terms": [
+    {
+      "term": "FSDP / ZeRO Sharding",
+      "plain_anchor": "splitting the training notebook across GPUs and gathering one layer at a time"
+    },
+    {
+      "term": "All-Reduce = Reduce-Scatter + All-Gather",
+      "plain_anchor": "splitting gradient averaging into two steps so memory stays sharded with zero extra wire bytes"
+    },
+    {
+      "term": "Tensor Parallelism (TP)",
+      "plain_anchor": "splitting each layer's width across GPUs connected by the fastest local wire"
+    },
+    {
+      "term": "Pipeline Parallelism (PP)",
+      "plain_anchor": "splitting layers by depth across slower wires using micro-batches to shrink idle bubbles"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/sharded-parallelism-and-distributed-scaling.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Zero extra asymptotic bytes assumes ring/tree collective efficiency and sufficient compute to overlap communication; tiny batch sizes still expose latency.",
+    "source_sha256": "705f9d8944d5a63a59ad2ad502b346ab3fa41e32aa78ffd40d80fc60aba813e2"
+  },
+  "challenge": "Doesn't sharding double network traffic? No—DDP's `all-reduce` already sends the same volume as `reduce-scatter` plus `all-gather`, just without freeing memory.",
+  "transfer": {
+    "scenario": "A 4-node cluster has fast 900 GB/s NVLink inside each 8-GPU node and 50 GB/s Ethernet between nodes, and an engineer splits every matrix multiply (TP=32) across all 32 GPUs.",
+    "question": "Why does this grind training to a halt, and how should parallelism be mapped to the two wires?"
+  },
+  "rubric": {
+    "strong": "Explains that TP requires per-layer activation all-reduce over the slow 50 GB/s Ethernet; recommends TP=8 inside each NVLink node and FSDP/PP across nodes.",
+    "partial": "Says 32-way splitting has too much communication without distinguishing intra-node NVLink from inter-node Ethernet.",
+    "misconception": "Claims adding more GPUs always speeds up training regardless of which interconnect carries which collective."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

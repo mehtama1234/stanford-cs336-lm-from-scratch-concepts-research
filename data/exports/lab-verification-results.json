@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-07T22:09:45+00:00",
-  "lab_count": 4,
+  "generated_at": "2026-12-09T16:17:08+00:00",
+  "lab_count": 8,
   "labs": [
     {
       "lab_id": "lab01_ablation_signal_to_noise",
@@ -52,6 +52,62 @@
         "dual_mode_token_savings_pct": 64.8
       },
       "takeaway": "On a 70/30 simple-to-hard workload, dual-mode /think + /no_think matches always-think accuracy (93.6% vs 80.7% direct-only) while slashing generated tokens by 64.8% (400,000 -> 141,000)."
+    },
+    {
+      "lab_id": "lab05_attention_and_moe_flops",
+      "topic": "Attention Alternatives & Mixture-of-Experts Routing",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "context_length_N": 65536,
+        "dense_kv_mb_per_step": 1024.0,
+        "hybrid_3_1_mb_per_step": 256.8,
+        "kv_traffic_reduction_x": 3.99,
+        "moe_active_expert_pct": 3.5,
+        "moe_capacity_leverage_x": 28.56
+      },
+      "takeaway": "At N=65536, a 3:1 gated-hybrid cuts per-step attention state traffic 3.99x, while 256-routed/8-active+1-shared MoE delivers 28.6x parameter capacity per active FLOP."
+    },
+    {
+      "lab_id": "lab06_roofline_and_flash_tiling",
+      "topic": "GPU Memory Hierarchy, Arithmetic Intensity & FlashAttention Tiling",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "h100_ridge_flops_per_byte": 295.2,
+        "naive_attn_intensity": 63.0,
+        "flash_attn_intensity": 4080.1,
+        "naive_hbm_mb": 520.0,
+        "flash_hbm_mb": 8.0,
+        "hbm_traffic_reduction_x": 64.7
+      },
+      "takeaway": "At N=8192, naive attention stalls at 63.0 FLOP/byte (below H100's 295.2 ridge), while SRAM tiling cuts HBM traffic 64.7x and lifts intensity to 4080.1 FLOP/byte."
+    },
+    {
+      "lab_id": "lab07_fsdp_vs_ddp_memory",
+      "topic": "Sharded Parallelism & Distributed Scaling",
+      "fundamental_limit": "boundary_constraint",
+      "metrics": {
+        "model_params_billions": 14.0,
+        "world_size_gpus": 8,
+        "ddp_static_gb_per_gpu": 224.0,
+        "fsdp_static_gb_per_gpu": 28.0,
+        "memory_reduction_x": 8,
+        "comm_volume_ratio_fsdp_to_ddp": 1.0
+      },
+      "takeaway": "A 14B AdamW state needs 224 GB per GPU under DDP (OOM on 80 GB H100), whereas 8-way FSDP shards it to 28.0 GB/GPU with 1.0x total collective traffic."
+    },
+    {
+      "lab_id": "lab08_inference_kv_speculative",
+      "topic": "Inference Efficiency: KV-Cache Bandwidth, GQA/MLA & Speculative Decoding",
+      "fundamental_limit": "waiting_or_movement",
+      "metrics": {
+        "h100_ridge_flops_per_byte": 295.2,
+        "prefill_intensity_s2048": 2048,
+        "decode_b1_intensity": 1,
+        "decode_b256_intensity": 256,
+        "gqa_kv_compression_x": 8.0,
+        "speculative_expected_tokens_per_pass": 3.05
+      },
+      "takeaway": "Single-request decode sits at ~1 FLOP/byte (vs 295.2 H100 ridge); GQA shrinks KV cache 8x to unlock batching, and k=4 speculative decoding (alpha=0.75) yields 3.05 lossless tokens per target weight read."
     }
   ]
 }

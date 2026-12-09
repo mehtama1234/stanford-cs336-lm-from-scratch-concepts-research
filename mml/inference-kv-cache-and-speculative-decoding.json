@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:inference-kv-cache-and-speculative-decoding",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
+  "title": "Why is generating one reply word so much slower than reading a whole prompt?",
+  "question_and_purpose": "Why do GPUs loaf while writing one reply token at a time, and how do shrinking cached notes and checking draft guesses in parallel break the speed limit?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "draft",
+    "check",
+    "shelf",
+    "stream",
+    "crowd"
+  ],
+  "layer_1_plain_answer": "Reading a whole prompt feeds a crowd of words at once, keeping the GPU busy. Writing one reply word at a time forces the chip to stream every weight off the shelf for a single step. Shrinking cached notes and having a tiny helper draft several guesses to check together speeds up replies without changing the answer.",
+  "why_ladder": {
+    "what_changed": "Modern inference stacks separate compute-bound prefill from memory-bandwidth-bound decode, compress the KV cache via GQA/MLA + PagedAttention, and use speculative decoding (small draft model + parallel target verification).",
+    "why_it_helps": "At batch size 1, decode has arithmetic intensity ~1 FLOP/byte against H100's 295 ridge point, so verifying k draft tokens in one parallel pass rides the exact same weight-streaming cost while shrinking KV cache lets more requests share each weight read.",
+    "why_that_matters": "It converts wasted HBM bandwidth during sequential token generation into higher throughput and lower per-token latency without altering the target model's output distribution.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "Instead of driving a 40-ton delivery truck across town for one letter at a time, a courier bikes over 5 draft letters and the truck verifies all 5 in a single trip.",
+    "disproof_test": "Measure H100 decode tokens/sec at B=1 versus B=256 and 4-step speculative decoding; if B=1 decode saturated Tensor Core FLOPs or verifying 4 draft tokens took 4x longer than 1 token, the memory-bandwidth-bound decode explanation is falsified."
+  },
+  "familiar_situation": {
+    "example": "A professor spending ten minutes walking to the library archive just to check one footnote, versus bringing a student's five pre-checked citations and verifying all five in one visit.",
+    "what_analogy_does_not_preserve": "In speculative decoding, modified rejection sampling guarantees the exact mathematical probability distribution of the target model, whereas a human editor might still miss subtle errors."
+  },
+  "concepts": [
+    {
+      "word": "draft",
+      "meaning": "A small, fast helper model proposing several candidate next tokens cheaply."
+    },
+    {
+      "word": "check",
+      "meaning": "Running the full target model once in parallel over all draft tokens to accept or reject them."
+    },
+    {
+      "word": "shelf",
+      "meaning": "HBM memory holding model weights and the growing KV cache."
+    },
+    {
+      "word": "stream",
+      "meaning": "Moving gigabytes of weights and KV history from HBM for every single generated token."
+    },
+    {
+      "word": "crowd",
+      "meaning": "Batching many prompt tokens or many requests together so arithmetic intensity crosses the GPU ridge point."
+    }
+  ],
+  "relationships": [
+    "Streaming every weight off the shelf for one token starves the GPU unless a crowd of tokens shares the read.",
+    "Shrinking KV cache notes leaves room on the shelf for a larger batch crowd.",
+    "Having a helper draft guesses lets the full model check several tokens in one weight stream."
+  ],
+  "mechanism": [
+    "Process prompt tokens in parallel during prefill (high arithmetic intensity).",
+    "Store past keys and values in paged, compressed KV blocks (GQA/MLA + PagedAttention).",
+    "Use continuous batching so active requests share weight reads without waiting on padding.",
+    "Draft k tokens with a small model and verify all k in one target forward pass via rejection sampling."
+  ],
+  "boundary": "When batch size is already huge (above ~295 on H100), decode turns compute-bound, so speculative drafting adds overhead instead of free speed.",
+  "precise_terms": [
+    {
+      "term": "Prefill vs. Decode Arithmetic Intensity",
+      "plain_anchor": "reading the prompt in a busy crowd (>295 FLOP/byte) versus streaming one reply token (~1 FLOP/byte)"
+    },
+    {
+      "term": "GQA / MLA & PagedAttention",
+      "plain_anchor": "shrinking and neatly shelving past token notes so larger crowds fit in memory"
+    },
+    {
+      "term": "Speculative Sampling",
+      "plain_anchor": "having a small helper draft guesses that the big model checks in one lossless parallel pass"
+    },
+    {
+      "term": "Continuous Batching",
+      "plain_anchor": "swapping finished requests out immediately so active requests keep sharing weight reads"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/inference-kv-cache-and-speculative-decoding.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "Speculative decoding speedup depends on draft acceptance rate and latency; on adversarial or low-predictability tasks, acceptance drops and gains shrink.",
+    "source_sha256": "e08836ad2c3525740362caf746741948e0ba6d2e7bf84321edaef756abb18eb2"
+  },
+  "challenge": "Doesn't speculative decoding hurt output quality? No—modified rejection sampling guarantees the exact same probability distribution as running the target model token by token.",
+  "transfer": {
+    "scenario": "A slow security scanner must inspect a massive rulebook on disk for every single suitcase, taking 10 seconds per bag whether it checks 1 bag or 8 bags in one scan.",
+    "question": "Why does a fast pre-screener tagging 5 likely bags for one joint scan speed up the line without lowering security?"
+  },
+  "rubric": {
+    "strong": "Identifies loading the rulebook as the fixed bandwidth cost, explains that checking 5 bags in one scan amortizes that load, and notes that exact verification preserves zero false passes.",
+    "partial": "Says batching 5 bags is faster without noting the fixed rulebook-loading bottleneck or lossless verification.",
+    "misconception": "Claims pre-screening skips final verification and lowers accuracy."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

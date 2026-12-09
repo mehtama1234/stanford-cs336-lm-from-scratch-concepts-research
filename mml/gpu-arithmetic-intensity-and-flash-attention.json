@@ -1,0 +1,102 @@
+{
+  "contract": "first_principles_mml_packet.v1",
+  "id": "domain_synthesis:gpu-arithmetic-intensity-and-flash-attention",
+  "kind": "domain_synthesis",
+  "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
+  "title": "Why can doing extra math on a GPU actually make your program finish faster?",
+  "question_and_purpose": "Why does throwing away intermediate numbers and recomputing them inside fast on-chip memory beat saving them to the main memory bank?",
+  "prior_understanding": "unknown",
+  "everyday_words": [
+    "factory",
+    "warehouse",
+    "trip",
+    "desk",
+    "recompute"
+  ],
+  "layer_1_plain_answer": "A GPU is a blazing-fast factory fed by a slow main warehouse. Every trip back and forth to the warehouse stalls the workers, even for simple math. Keeping small batches on the local desk and choosing to recompute numbers instead of taking extra warehouse trips lets the factory finish sooner.",
+  "why_ladder": {
+    "what_changed": "I/O-aware kernels (operator fusion, activation recomputation, and FlashAttention tiling) keep intermediate tensors inside fast SM shared memory (SRAM) and recompute softmax/activations on the fly rather than writing $O(N^2)$ score matrices to HBM.",
+    "why_it_helps": "H100 Tensor Cores execute 989 TFLOP/s while HBM moves 3.35 TB/s (295 FLOPs/byte ridge point), so eliminating slow HBM round-trips removes the memory-bandwidth stall even at the cost of extra local arithmetic.",
+    "why_that_matters": "It turns memory-bound attention and pointwise chains into compute-bound tiled kernels that saturate Tensor Cores and cut peak activation memory.",
+    "fundamental_limit": "waiting_or_movement",
+    "simple_picture": "A chef chopping vegetables on a tiny prep board (SRAM) instead of walking back to a walk-in freezer (HBM) after every single carrot slice.",
+    "disproof_test": "Profile naive PyTorch attention (writing the $N \\times N$ score matrix to HBM) against tiled online FlashAttention at $N=8192$ on an H100; if naive attention matches or beats FlashAttention in wall-clock latency despite $O(N^2)$ HBM traffic, the movement-bottleneck explanation is falsified."
+  },
+  "familiar_situation": {
+    "example": "Re-deriving a quick multiplication in your head at your desk instead of walking down the hall to look it up in a filing cabinet.",
+    "what_analogy_does_not_preserve": "Human mental math has no strict 32-bank conflict or warp lockstep rule, whereas GPU SRAM must avoid 32-way bank conflicts and align 128-byte coalesced HBM bursts."
+  },
+  "concepts": [
+    {
+      "word": "factory",
+      "meaning": "The GPU's streaming multiprocessors and Tensor Cores that perform arithmetic at massive speed."
+    },
+    {
+      "word": "warehouse",
+      "meaning": "Off-chip HBM global memory, which holds gigabytes but delivers bytes much slower than Tensor Cores compute."
+    },
+    {
+      "word": "trip",
+      "meaning": "An HBM read or write transaction across the slow off-chip memory bus."
+    },
+    {
+      "word": "desk",
+      "meaning": "Tiny, ultra-fast on-chip SRAM (shared memory and registers) inside each SM."
+    },
+    {
+      "word": "recompute",
+      "meaning": "Discarding intermediate values and recalculating them locally to avoid an HBM round-trip."
+    }
+  ],
+  "relationships": [
+    "The factory computes hundreds of operations in the time one warehouse trip takes.",
+    "Fusing steps on the local desk eliminates extra warehouse trips.",
+    "Choosing to recompute small intermediates locally trades cheap math for expensive data movement."
+  ],
+  "mechanism": [
+    "Measure arithmetic intensity (FLOPs per HBM byte) against the hardware roofline ridge point (~295 on H100).",
+    "Fuse consecutive pointwise operations into one kernel so intermediates stay in registers.",
+    "Tile Q, K, V blocks into SM shared memory and track running online softmax statistics.",
+    "Discard large attention matrices during forward pass and recompute tiles in backward pass."
+  ],
+  "boundary": "When a kernel is already compute-bound above the roofline ridge point, adding extra recomputation FLOPs slows execution instead of helping.",
+  "precise_terms": [
+    {
+      "term": "Arithmetic Intensity & Roofline Ridge Point",
+      "plain_anchor": "how much factory math happens per warehouse byte moved (~295 FLOP/byte on H100)"
+    },
+    {
+      "term": "Operator Fusion",
+      "plain_anchor": "combining multiple steps on the local desk into a single trip"
+    },
+    {
+      "term": "FlashAttention Online Tiling",
+      "plain_anchor": "computing exact attention in small desk-sized blocks without storing the huge score table in the warehouse"
+    },
+    {
+      "term": "Memory Coalescing & Bank Conflicts",
+      "plain_anchor": "packing thread reads into clean 128-byte warehouse bursts and avoiding traffic jams on the 32 local desk lanes"
+    }
+  ],
+  "evidence": {
+    "source": "research/deep-surveys/gpu-arithmetic-intensity-and-flash-attention.md",
+    "inspection_scope": "complete_source_read",
+    "what_proof_does_not_establish": "H100/B200 bandwidth numbers (3.35 TB/s, 8 TB/s) reflect peak hardware specs; real achieved speedups depend on sequence length, head dim, and avoiding bank conflicts.",
+    "source_sha256": "658e9d2f020a042e57916d695965c2d92233bebd3ea0d5f595e02d5aa45f02a6"
+  },
+  "challenge": "Doesn't recomputing activations double the math? Only for cheap elements—on H100s, saving one HBM round-trip pays for nearly 300 FLOPs of free local math.",
+  "transfer": {
+    "scenario": "A logistics app queries a remote SQL database five times per user click to compute five small tax adjustments, spending 95% of its time waiting on network round-trips.",
+    "question": "Why does fetching the base price once and recomputing intermediate subtotals locally speed up the app?"
+  },
+  "rubric": {
+    "strong": "Identifies network I/O latency as the bottleneck (analogous to HBM bandwidth), and recommends fusing the five queries into one fetch plus local recomputation.",
+    "partial": "Says fewer database calls are faster without explaining the compute-versus-movement tradeoff.",
+    "misconception": "Claims recomputing subtotals locally always adds net latency."
+  },
+  "revision_data": {
+    "version": 1,
+    "review_status": "draft_awaiting_meaning_review",
+    "claims_allowed": false
+  }
+}

@@ -5,64 +5,124 @@
     "smol-ablation-first-design-and-eval-signal-clean-writeup.md": {
       "id": "14wIO1mOlTokT4d3JWhW1mXCXkLaR4RWrPbTPYY9lI8A",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:08+00:00"
+      "updated_at": "2026-12-09T16:17:42+00:00"
     },
     "smol-ablation-first-design-and-eval-signal-notebooklm-source.md": {
       "id": "1u9TUsOtD4JHabNOOjTrV15ToLh_U30kiijdQigF5Kps",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:11+00:00"
+      "updated_at": "2026-12-09T16:17:44+00:00"
     },
     "smol-architecture-rope-nope-and-stability-clean-writeup.md": {
       "id": "1UyDXzb-otj3g6LtjJoIQDmfClc1aZzz2ll7Qn8tZY2c",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:13+00:00"
+      "updated_at": "2026-12-09T16:17:46+00:00"
     },
     "smol-architecture-rope-nope-and-stability-notebooklm-source.md": {
       "id": "17O4L4PA0J1ZJWYgI0mAcSpRZ7YMZo3e43BLUgd_jO68",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:15+00:00"
+      "updated_at": "2026-12-09T16:17:49+00:00"
     },
     "smol-data-curation-mixtures-and-annealing-clean-writeup.md": {
       "id": "1Cu6n493x_12QEFMMlhiG_psUt4vy0mT6E7-DXdXbWWA",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:18+00:00"
+      "updated_at": "2026-12-09T16:17:51+00:00"
     },
     "smol-data-curation-mixtures-and-annealing-notebooklm-source.md": {
       "id": "19iGN4zV-n-L0IRQlGLRKGdIZ6Jn-F036ngpp2lY7TeU",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:20+00:00"
+      "updated_at": "2026-12-09T16:17:53+00:00"
     },
     "smol-post-training-hybrid-thinking-and-chat-templates-clean-writeup.md": {
       "id": "1_zdW6ywZrZp3VFO5bz9ouCPxVdB7FXDpmjvoChF2Gio",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:22+00:00"
+      "updated_at": "2026-12-09T16:17:55+00:00"
     },
     "smol-post-training-hybrid-thinking-and-chat-templates-notebooklm-source.md": {
       "id": "1j8jnBBwB0HFCdAE62GVMGOVSEyxCkhH946P3U045R5c",
       "as_gdoc": true,
-      "updated_at": "2026-12-01T22:04:25+00:00"
+      "updated_at": "2026-12-09T16:17:58+00:00"
     },
     "smol-ablation-first-design-and-eval-signal-podcast-prompt.txt": {
       "id": "1UBjtWgGJ-tY6RTHDTdoiDYxeIHpU6Y5q",
       "as_gdoc": false,
-      "updated_at": "2026-12-01T22:04:25+00:00"
+      "updated_at": "2026-12-09T16:18:02+00:00"
     },
     "smol-architecture-rope-nope-and-stability-podcast-prompt.txt": {
       "id": "1nttQNSO1kWeHj_FHA534TfIZQO8Bjycp",
       "as_gdoc": false,
-      "updated_at": "2026-12-01T22:04:26+00:00"
+      "updated_at": "2026-12-09T16:18:03+00:00"
     },
     "smol-data-curation-mixtures-and-annealing-podcast-prompt.txt": {
       "id": "103RyKf-gSeeejAvTBC94MbZtGPKWIB8T",
       "as_gdoc": false,
-      "updated_at": "2026-12-01T22:04:27+00:00"
+      "updated_at": "2026-12-09T16:18:03+00:00"
     },
     "smol-post-training-hybrid-thinking-and-chat-templates-podcast-prompt.txt": {
       "id": "1DtyGfktKX4Amb-IY0KHYRR2AY6gCNbCU",
       "as_gdoc": false,
-      "updated_at": "2026-12-01T22:04:28+00:00"
+      "updated_at": "2026-12-09T16:18:04+00:00"
+    },
+    "attention-alternatives-and-moe-routing-clean-writeup.md": {
+      "id": "1fLRc68taCXP356fuW5LOSKFn-KuWXyLYLjS5m7evADo",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:18+00:00"
+    },
+    "attention-alternatives-and-moe-routing-notebooklm-source.md": {
+      "id": "15e5Kf6OZTKZJhbma0hxFzNTRCqET2mbzRJP_oF_CyJY",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:21+00:00"
+    },
+    "gpu-arithmetic-intensity-and-flash-attention-clean-writeup.md": {
+      "id": "1zWibnSAvmaM6eFWsZacG3X4VITq0RAAPDtMi6cEa_jE",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:24+00:00"
+    },
+    "gpu-arithmetic-intensity-and-flash-attention-notebooklm-source.md": {
+      "id": "1wo2-AwdMUV3fCW2Kc1_fLfhCSbxbWvGLG3zoPD8YnA0",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:27+00:00"
+    },
+    "inference-kv-cache-and-speculative-decoding-clean-writeup.md": {
+      "id": "1MOPCtdmxvJLcJMMuUEbjmZ9bDy4vgdZeYcQu05fQ9w4",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:30+00:00"
+    },
+    "inference-kv-cache-and-speculative-decoding-notebooklm-source.md": {
+      "id": "1U5WXYkfkFe7428ji6SVE_D9Dfc5ZRweSmBH4Vyf0ye8",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:32+00:00"
+    },
+    "sharded-parallelism-and-distributed-scaling-clean-writeup.md": {
+      "id": "1rmnqsLJx1wJoTX1fI0HdmBSPSd8Tig90u5TqTfHEy4o",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:35+00:00"
+    },
+    "sharded-parallelism-and-distributed-scaling-notebooklm-source.md": {
+      "id": "1FF3pNW1vNiJ2TA_BtBfKFuCctpDhB1rPTogQ5dA3HPI",
+      "as_gdoc": true,
+      "updated_at": "2026-12-09T16:17:39+00:00"
+    },
+    "attention-alternatives-and-moe-routing-podcast-prompt.txt": {
+      "id": "1GIzOriSb7fgjGr6GxyONs9qJvAb6NJyB",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:17:58+00:00"
+    },
+    "gpu-arithmetic-intensity-and-flash-attention-podcast-prompt.txt": {
+      "id": "1U__Ads_xuNPGtATmA4TFZCDbeFTeO1Ph",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:17:59+00:00"
+    },
+    "inference-kv-cache-and-speculative-decoding-podcast-prompt.txt": {
+      "id": "1Gs8GdBibq4xaxEVPL9lZ-VYwqVKXEFSJ",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:00+00:00"
+    },
+    "sharded-parallelism-and-distributed-scaling-podcast-prompt.txt": {
+      "id": "1NuwYJsdbCxQXISsxmhJV9B1qFhmvj152",
+      "as_gdoc": false,
+      "updated_at": "2026-12-09T16:18:01+00:00"
     }
   },
   "subfolder_url": "https://drive.google.com/drive/folders/1F3pLIHxB62bWgmeK83cV6SeAbjtbR-ut",
-  "updated_at": "2026-12-01T22:04:28+00:00"
+  "updated_at": "2026-12-09T16:18:04+00:00"
 }
