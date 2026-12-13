@@ -1,6 +1,153 @@
 # stanford-cs336-lm-from-scratch-concepts-research — Collection: research-deep-surveys
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-07`) | Files: 4
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 8
+
+## Source: `research/deep-surveys/attention-alternatives-and-moe-routing.md`
+
+# Attention Alternatives & Mixture-of-Experts Routing: Decoupling Capacity from Per-Token Compute
+
+- **Pinned Primary Source:**
+  - `raw-material/sources/lecture_04.txt` (*CS336 Lecture 4: Attention Alternatives and Mixtures of Experts*, Tatsu Hashimoto; 8,683 bytes; SHA-256 `fedb50eac16e...`; sections: *Linear attention*, *Recurrent form / Mamba-2 / Gated Delta Net*, *Sparse adaptation (DSA)*, *Mixture of experts & Top-k routing*).
+- **Dominant Fundamental Limit:** `waiting_or_movement` (quadratic $O(n^2)$ attention score/KV movement across long contexts and dense MLP weight traffic per token force architectural sparsity and state-compressed recurrences).
+
+---
+
+## 1. First-Principles Mechanism (CS336 Lecture 4 Synthesis)
+
+Standard dense Transformers couple every token to every previous token in attention ($O(n^2 d_k + n^2 d_v)$) and route every token through the entire feed-forward MLP. Lecture 4 (`lecture_04.txt`) breaks this coupling along two orthogonal axes:
+
+1. **Sequence-Length Scaling via Linear/Gated Recurrences & Hybrids:**
+   Removing the softmax $\rho$ in $\text{Attn}(Q, K, V) = Q(K^\top V)$ reorders matrix multiplication from $(n \times n) \cdot (n \times d_v)$ down to $(n \times d_k) \cdot (d_k \times d_v)$, cutting sequence complexity from $O(n^2)$ to $O(n d_k d_v)$. In recurrent form, $S_t = S_{t-1} + k_t v_t^\top$ and $y_t = q_t^\top S_t$, yielding a fixed-size state $S_t$ during decoding. Adding per-step decay $\gamma_t$ (RetNet / Mamba-2) and selective key-direction erasure $(I - \beta_t k_t k_t^\top)$ (Gated Delta Net) preserves parallel training while keeping inference constant-memory per step. In practice, models like MiniMax M1 (7:1 linear-to-full) and Qwen 3.5 / Nemotron 3 (3:1 hybrid) interleave periodic full-attention layers to retain exact long-range recall, while DeepSeek Sparse Attention (DSA) uses a lightweight indexer to select top-$k$ key blocks.
+2. **Capacity-Compute Decoupling via Mixture-of-Experts (MoE):**
+   Replacing a single dense MLP with $E$ smaller expert MLPs and a lightweight router activates only top-$k$ experts per token (e.g., Switch $k=1$, Mixtral $8$ choose $2$, DeepSeek-V3 $256$ choose $8$ routed + $1$ shared fine-grained expert). Total parameter capacity grows without increasing per-token FLOPs.
+3. **Training Non-Differentiable Sparse Routes:**
+   Hard top-$k$ routing is non-differentiable and risks router collapse (all tokens piling onto a few experts). Rather than high-variance REINFORCE, production MoEs use auxiliary load-balancing losses (or auxiliary-loss-free bias updates) and stochastic jitter to keep experts evenly utilized across devices.
+
+---
+
+## 2. Three-Lens Triangulation
+
+- **Academia Signal:** Associative reordering $Q(K^\top V)$ and fast-weight / delta-rule state updates establish an exact duality between parallel chunked training and $O(1)$-state recurrent inference, while sparse top-$k$ routing separates parameter count from active FLOPs.
+- **Industrial Lab Signal:** Frontier open models (DeepSeek-V3 with 256 routed / 8 active + 1 shared expert; Qwen 3.5 3:1 GDN-attention hybrids; MiniMax M1 7:1 linear hybrids) combine fine-grained MoE experts with hybrid or sparse attention to train faster and serve long contexts cheaply.
+- **Industry Production Reality:** MoEs require complex all-to-all dispatch across multi-node clusters and suffer memory-capacity bottlenecks if total weights exceed single-node HBM; pure linear attention without periodic full-attention layers or gating degrades on exact needle-in-a-haystack retrieval.
+- **Gap Diagnosis:** Dense attention and dense MLPs waste memory bandwidth moving $O(n)$ KV history and all model weights for every token; selective routing (across tokens in attention, across experts in MLPs) trades small routing overhead for order-of-magnitude reductions in data movement.
+
+---
+
+## 3. Observable Disproof Test
+
+Compare a 100%-linear-attention model (no full-attention layers, no gating/erasure) against a 3:1 gated-hybrid or sparse-attention model on an exact multi-key associative recall task at context length 64K, matched for active FLOPs. If the un-gated fixed-state linear model matches exact key-value retrieval accuracy as context length scales past state capacity $d_k \times d_v$, the fixed-state information-bottleneck explanation would be falsified.
+
+## Source: `research/deep-surveys/gpu-arithmetic-intensity-and-flash-attention.md`
+
+# GPU Memory Hierarchy, Arithmetic Intensity & FlashAttention Tiling
+
+- **Pinned Primary Sources:**
+  - `raw-material/sources/lecture_05.txt` (*CS336 Lecture 5: GPUs*, Tatsu Hashimoto; 9,365 bytes; SHA-256 `eebc8f9b2626...`; sections: *Anatomy of a GPU*, *The roofline model*, *Operator fusion, recomputation, coalescing, tiling*).
+  - `raw-material/sources/lecture_06.py` (*CS336 Lecture 6: Benchmarking/Profiling + Writing Kernels*, Percy Liang / Tatsu Hashimoto; 31,366 bytes; SHA-256 `4be1200d93d1...`; hardware table A100/H100/B200, warps, bank conflicts, memory coalescing).
+- **Dominant Fundamental Limit:** `waiting_or_movement` (GPU Tensor Cores scale far faster than HBM memory bandwidth, so kernels stall waiting for data movement unless tiled and fused inside fast on-chip SRAM).
+
+---
+
+## 1. First-Principles Mechanism (CS336 Lectures 5 & 6 Synthesis)
+
+Modern GPUs are massively parallel matrix-multiplication factories whose arithmetic units vastly outpace their off-chip memory pipes:
+
+1. **The Compute-vs-Memory Wall (Roofline Model):**
+   On an NVIDIA H100, peak Tensor Core compute is ~989 TFLOP/s while HBM bandwidth is 3.35 TB/s, giving an **accelerator arithmetic intensity** of $989 / 3.35 \approx 295\text{ FLOP/byte}$ (`lecture_06.py`, `lecture_10.py`). Any kernel doing fewer than ~295 FLOPs per byte moved from HBM is **memory-bound**: the arithmetic units sit idle waiting on global memory. On-chip SRAM (L1/shared memory) is ~10x faster (~33 TB/s on H100) and registers are ~401 TB/s, but SRAM capacity is tiny (256 KB per SM on H100/B200).
+2. **Low-Precision, Fusion, Coalescing & Recomputation:**
+   Lecture 5 enumerates the core tactics to raise effective arithmetic intensity: (a) **low precision** (FP16/BF16/FP8/MXFP8) halves or quarters bytes moved per value; (b) **operator fusion** (`torch.compile` / Triton) combines elementwise chains like $\sin^2 x + \cos^2 x$ from 5 separate HBM round-trips into 1 kernel; (c) **memory coalescing** aligns 32-thread warp reads into single 128-byte cache-line bursts; and (d) **activation recomputation** discards intermediate activations and recomputes them in fast SRAM rather than paying HBM write/read traffic.
+3. **Tiled Online Softmax (FlashAttention):**
+   Standard attention writes the $N \times N$ score matrix $S = QK^\top$ and probability matrix $P = \text{softmax}(S)$ to HBM—creating $O(N^2)$ HBM traffic even when $d$ is small. FlashAttention tiles $Q, K, V$ into blocks that fit inside SM shared memory (SRAM), maintains running row-wise max $m$ and normalizer $\ell$ (online softmax), and accumulates the output $O$ in SRAM without ever materializing the $N \times N$ matrix in HBM.
+
+---
+
+## 2. Three-Lens Triangulation
+
+- **Academia Signal:** The roofline model and I/O-aware complexity analysis (Dao et al.) prove that wall-clock runtime of attention and elementwise layers is governed by HBM bytes transferred, not FLOP count—meaning extra FLOPs (recomputation) can actually make a kernel faster if they eliminate HBM round-trips.
+- **Industrial Lab Signal:** Frontier training stacks pair Triton/CUDA fused kernels, `torch.compile`, and FlashAttention-2/3 with FP8/MXFP8 block-scaled tensor cores (`lecture_05.txt`) to keep H100/B200 Tensor Cores saturated above the 295 FLOP/byte ridge point.
+- **Industry Production Reality:** Naively adding layers or custom PyTorch ops without fusion causes severe kernel-launch and HBM-traffic overhead; even inside Triton kernels, shared-memory bank conflicts (32 banks x 4 bytes) or wave quantization (thread blocks not dividing 132/148 SMs) silently waste 20–50% of hardware throughput.
+- **Gap Diagnosis:** Developers often optimize FLOPs while ignoring memory hierarchy; without tiling into SRAM and fusing memory-bound ops, faster GPUs yield minimal speedup because HBM bandwidth—not ALU speed—is the bottleneck.
+
+---
+
+## 3. Observable Disproof Test
+
+Benchmark a naive PyTorch attention implementation (materializing the $N \times N$ matrix in HBM) against tiled online FlashAttention at sequence length $N=8192$ on an H100 while profiling HBM bytes transferred and wall-clock latency. If naive attention achieved equal or lower wall-clock time despite $O(N^2)$ HBM reads/writes, the HBM-movement bottleneck explanation would be falsified.
+
+## Source: `research/deep-surveys/inference-kv-cache-and-speculative-decoding.md`
+
+# Inference Efficiency: KV-Cache Bandwidth, GQA/MLA & Speculative Decoding
+
+- **Pinned Primary Source:**
+  - `raw-material/sources/lecture_10.py` (*CS336 Lecture 10: Inference*, Percy Liang / Tatsu Hashimoto; 31,289 bytes; SHA-256 `e79acd9115d7...`; sections: *Arithmetic intensity of inference*, *Reduce KV cache size*, *Speculative sampling*, *Continuous batching & PagedAttention*).
+- **Dominant Fundamental Limit:** `waiting_or_movement` (autoregressive decoding generates one token at a time, forcing GPUs to stream the entire weight matrix and KV cache from HBM at arithmetic intensity ~1, far below the H100's 295 FLOP/byte ridge point).
+
+---
+
+## 1. First-Principles Mechanism (CS336 Lecture 10 Synthesis)
+
+Training processes all $T$ tokens in parallel, turning linear layers into large compute-bound matrix-matrix multiplies. Autoregressive **inference** splits into two starkly different regimes (`lecture_10.py`):
+
+1. **Prefill (Compute-Bound) vs. Decode (Memory-Bandwidth-Bound):**
+   During **prefill**, the prompt's $S$ tokens are processed in parallel ($B \times S \times D$); when $B \cdot S > 295$ on an H100, arithmetic intensity exceeds the hardware ridge point (989 TFLOP/s / 3.35 TB/s $\approx 295$) and Tensor Cores run near peak. During **decode** ($T = 1$ token per step), a single-request ($B=1$) matmul becomes a matrix-vector product with arithmetic intensity $\approx 1$ FLOP/byte. Every generated token must stream all model weights *and* the entire **KV cache** ($2 \cdot B \cdot S \cdot L \cdot K \cdot H \cdot \text{bytes}$) from HBM, making latency strictly memory-bandwidth-bound.
+2. **Shrinking the KV Cache (GQA, MQA, MLA) & Dynamic Memory (PagedAttention):**
+   Because KV cache grows linearly with batch size $B$ and context length $S$, it caps maximum batch size—preventing decode from reaching high arithmetic intensity. Grouped-Query Attention (GQA, $K < N$ KV heads), Multi-Query Attention ($K=1$), and Multi-head Latent Attention (MLA, low-rank KV compression) shrink KV bytes per token. Meanwhile, **continuous batching** and **PagedAttention** (vLLM) eliminate padding and fragmentation by storing KV blocks in non-contiguous pages.
+3. **Lossless Acceleration via Speculative Sampling:**
+   Because decode at small batch size is memory-bound, verifying $k$ candidate tokens in parallel costs nearly the same wall-clock time as generating 1 token. Speculative decoding uses a tiny fast draft model to propose $k$ tokens and verifies all $k$ in one parallel forward pass of the target model using modified rejection sampling—preserving the **exact** target output distribution while multiplying tokens accepted per target HBM read.
+
+---
+
+## 2. Three-Lens Triangulation
+
+- **Academia Signal:** Roofline accounting proves single-token decode has arithmetic intensity $\approx 1$ (MLP) and $\approx 1$ (attention KV read), so latency is bounded by $\text{bytes}_{\text{weights + KV}} / \text{HBM\_bandwidth}$, while speculative rejection sampling preserves exact target probabilities.
+- **Industrial Lab Signal:** Frontier serving stacks combine GQA/MLA (to fit larger batches in HBM), FP8/INT4 weight quantization (halving/quartering weight bytes moved), continuous batching, PagedAttention/RadixAttention, and speculative decoding.
+- **Industry Production Reality:** Reasoning and agentic workloads generate long chains of tokens, shifting total cost from prefill (TTFT) to decode (throughput & inter-token latency); without KV compression and paging, HBM fills up at small batch sizes and GPU FLOP utilization collapses below 5%.
+- **Gap Diagnosis:** Teams often size inference clusters by TFLOPs when decode is actually limited by HBM bandwidth and KV-cache capacity; raising arithmetic intensity via batching, KV compression, and parallel verification is what unlocks serving throughput.
+
+---
+
+## 3. Observable Disproof Test
+
+Measure H100 tokens/second during autoregressive decode at batch size $B=1$ vs. $B=256$ (with matched sequence length) and compare against $B=1$ with 4-step speculative decoding (acceptance rate $\alpha \ge 0.7$). If $B=1$ decode achieved near-peak H100 FLOPs utilization or if speculative parallel verification took $4\times$ longer than 1-token decode, the memory-bandwidth-bound decode explanation would be falsified.
+
+## Source: `research/deep-surveys/sharded-parallelism-and-distributed-scaling.md`
+
+# Sharded Parallelism & Distributed Scaling: Breaking Single-GPU Memory Walls
+
+- **Pinned Primary Source:**
+  - `raw-material/sources/lecture_07.py` (*CS336 Lecture 7: Parallelism*, Percy Liang / Tatsu Hashimoto; 26,346 bytes; SHA-256 `7cdec6c6e2b7...`; sections: *Generalized hierarchy*, *Collective operations*, *Data/Tensor/Pipeline parallelism*).
+- **Dominant Fundamental Limit:** `boundary_constraint` (a single GPU's HBM capacity cannot hold parameters, gradients, and Adam optimizer states for large models, while multi-GPU interconnects form a steep bandwidth hierarchy).
+
+---
+
+## 1. First-Principles Mechanism (CS336 Lecture 7 Synthesis)
+
+Training a large language model across a cluster extends the single-GPU memory hierarchy outward across devices (`lecture_07.py`):
+
+1. **The Single-GPU Memory Wall:**
+   In standard mixed-precision AdamW training, each parameter requires weights (BF16), gradients (BF16), plus FP32 master weights, momentum, and variance—roughly 16 bytes per parameter before activations. A 70B-parameter model needs >1 TB just for static training state, far exceeding an 80 GB A100/H100.
+2. **Collectives as the Building Blocks:**
+   Distributed training composes four core collectives across `world_size` ranks: **all-gather** (assemble sharded tensors onto every rank), **reduce-scatter** (sum across ranks and leave each rank with a $1/N$ shard), **all-reduce** (= reduce-scatter + all-gather), and **all-to-all** (transpose-style routing for MoE experts).
+3. **Matching Parallelism Strategy to Interconnect Bandwidth:**
+   - **DDP vs. FSDP / ZeRO:** Standard Data Parallelism (DDP) replicates full parameters and optimizer states on every GPU and runs `all-reduce` on gradients. FSDP/ZeRO shards optimizer states, gradients, and parameters across $N$ data-parallel ranks, using `all-gather` just before a layer's forward/backward and `reduce-scatter` right after—cutting per-GPU static memory by $N\times$ for the same total communication volume as `all-reduce`, overlapped with compute.
+   - **Tensor Parallelism (TP):** Splits matrix multiplies along width across GPUs. Because it requires `all-reduce` on activations every layer, it must stay inside fast intra-node NVLink/NVSwitch domains.
+   - **Pipeline Parallelism (PP):** Splits layers along depth across nodes. It only sends activations point-to-point (tolerant of slower InfiniBand/Ethernet), but introduces **pipeline bubbles** unless micro-batched with 1F1B or interleaved schedules.
+
+---
+
+## 2. Three-Lens Triangulation
+
+- **Academia Signal:** Decomposing `all-reduce` into `reduce-scatter` + `all-gather` proves that ZeRO/FSDP achieves $O(N)$ memory reduction with zero extra asymptotic communication volume compared to replicated DDP.
+- **Industrial Lab Signal:** Frontier pretraining combines 3D/5D parallelism (TP inside an 8-GPU NVLink node, FSDP/ZeRO + PP across InfiniBand nodes, plus Expert Parallelism via `all-to-all` for MoEs) and overlaps collective communication with backward-pass matmuls.
+- **Industry Production Reality:** Misplaced tensor parallelism across slow Ethernet nodes or un-overlapped FSDP `all-gather` stalls GPUs on network latency; large micro-batches or activation checkpointing are required to balance memory against pipeline bubble overhead.
+- **Gap Diagnosis:** Scaling to multi-node clusters fails when teams treat all interconnects as uniform; communication-heavy width sharding (TP) belongs on fast NVLink, while state sharding (FSDP) and depth sharding (PP) bridge slower inter-node links.
+
+---
+
+## 3. Observable Disproof Test
+
+Run mixed-precision AdamW training of a model whose weights + optimizer states exceed single-GPU HBM (e.g., 16 GB per GPU limit for a 4B-parameter state) across 8 GPUs under replicated DDP versus sharded FSDP/ZeRO-3, measuring peak per-GPU memory and step time with communication-compute overlap. If replicated DDP fit within the same per-GPU memory budget without sharding or offloading, the memory-boundary explanation would be falsified.
 
 ## Source: `research/deep-surveys/smol-ablation-first-design-and-eval-signal.md`
 
