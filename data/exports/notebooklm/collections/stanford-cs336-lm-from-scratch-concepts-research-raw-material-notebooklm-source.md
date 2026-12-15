@@ -1,12 +1,12 @@
 # stanford-cs336-lm-from-scratch-concepts-research — Collection: raw-material
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 7
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 7
 
 ## Source: `raw-material/auto-ingested/https-huggingface-co-spaces-huggingfacetb-smol-training-playbook.txt`
 
 SOURCE_URL: https://huggingface.co/spaces/HuggingFaceTB/smol-training-playbook
 
-The Smol Training Playbook - a Hugging Face Space by HuggingFaceTB HuggingFaceTB / smol-training-playbook Like 3.43k Fetching metadata from the HF Docker repository... Refreshing
+The Smol Training Playbook - a Hugging Face Space by HuggingFaceTB HuggingFaceTB / smol-training-playbook Like 3.44k Fetching metadata from the HF Docker repository... Refreshing
 
 ## Source: `raw-material/sources/lecture_03.txt`
 

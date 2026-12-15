@@ -1,0 +1,18 @@
+{
+  "handoff": {
+    "schema_version": "mission-spec-handoff.v1",
+    "mission_id": "mission-stanford-cs336-lm-from-scratch-concepts-research-s2s",
+    "source_repo": "stanford-cs336-lm-from-scratch-concepts-research",
+    "source_path": "signal-desk.json",
+    "source_sha256": "855c92c14db2440c38f5172d49755d06ce549b8080149dff7f435d8173f22b99",
+    "target_product": "citedesk",
+    "fundamental_limit": "waiting_or_movement",
+    "objective": "Four interlocking products built on one shared evidence-pinned kernel for stanford-cs336-lm-from-scratch-concepts-research.",
+    "max_budget_usd": 25.0,
+    "max_latency_ms": 5000,
+    "payload_sha256": "b55a29271587cdb4c071e4c8768571e726aa2ab3ac3240a8dce57c763ae9c2ab"
+  },
+  "handoff_b64": "eyJmdW5kYW1lbnRhbF9saW1pdCI6IndhaXRpbmdfb3JfbW92ZW1lbnQiLCJtYXhfYnVkZ2V0X3VzZCI6MjUuMCwibWF4X2xhdGVuY3lfbXMiOjUwMDAsIm1pc3Npb25faWQiOiJtaXNzaW9uLXN0YW5mb3JkLWNzMzM2LWxtLWZyb20tc2NyYXRjaC1jb25jZXB0cy1yZXNlYXJjaC1zMnMiLCJvYmplY3RpdmUiOiJGb3VyIGludGVybG9ja2luZyBwcm9kdWN0cyBidWlsdCBvbiBvbmUgc2hhcmVkIGV2aWRlbmNlLXBpbm5lZCBrZXJuZWwgZm9yIHN0YW5mb3JkLWNzMzM2LWxtLWZyb20tc2NyYXRjaC1jb25jZXB0cy1yZXNlYXJjaC4iLCJwYXlsb2FkX3NoYTI1NiI6ImI1NWEyOTI3MTU4N2NkYjRjMDcxZTRjODc2ODU3MWU3MjZhYTJhYjNhYzMyNDBhOGRjZTU3Yzc2M2FlOWMyYWIiLCJzY2hlbWFfdmVyc2lvbiI6Im1pc3Npb24tc3BlYy1oYW5kb2ZmLnYxIiwic291cmNlX3BhdGgiOiJzaWduYWwtZGVzay5qc29uIiwic291cmNlX3JlcG8iOiJzdGFuZm9yZC1jczMzNi1sbS1mcm9tLXNjcmF0Y2gtY29uY2VwdHMtcmVzZWFyY2giLCJzb3VyY2Vfc2hhMjU2IjoiODU1YzkyYzE0ZGIyNDQwYzM4ZjUxNzJkNDk3NTVkMDZjZTU0OWI4MDgwMTQ5ZGZmN2Y0MzVkODE3M2YyMmI5OSIsInRhcmdldF9wcm9kdWN0IjoiY2l0ZWRlc2sifQ==",
+  "review_status": "draft_awaiting_meaning_review",
+  "claims_allowed": false
+}

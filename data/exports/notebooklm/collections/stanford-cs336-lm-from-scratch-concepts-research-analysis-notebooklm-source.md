@@ -1,6 +1,6 @@
 # stanford-cs336-lm-from-scratch-concepts-research — Collection: analysis
 
-> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-13`) | Files: 7
+> Auto-compiled by Signal-Desk Backfill Engine (`2026-12-15`) | Files: 7
 
 ## Source: `analysis/why-ladder/INDEX.md`
 

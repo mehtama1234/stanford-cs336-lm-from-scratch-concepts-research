@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-13T06:44:26+00:00",
+  "generated_at": "2026-12-15T04:11:20+00:00",
   "domain_id": "stanford-cs336-lm-from-scratch-concepts-research",
   "source_type": "course",
   "drive_subfolder": "stanford-cs336-lm-from-scratch-concepts-research",
   "files_scanned": 22,
-  "new_files": 4,
+  "new_files": 0,
   "changed_files": 1,
-  "unchanged_files": 17,
+  "unchanged_files": 21,
   "existing_mml_packets": 8,
   "cluster_count": 3,
   "wave_size": 4,
@@ -14,38 +14,13 @@
     {
       "wave": 1,
       "clusters": [
-        "research-deep-surveys",
         "raw-material",
+        "research-deep-surveys",
         "analysis"
       ]
     }
   ],
   "clusters": [
-    {
-      "cluster": "research-deep-surveys",
-      "file_count": 8,
-      "new_or_changed": 4,
-      "total_kb": 29.5,
-      "has_mml_packet": false,
-      "needs_action": true,
-      "sample_files": [
-        "research/deep-surveys/attention-alternatives-and-moe-routing.md",
-        "research/deep-surveys/gpu-arithmetic-intensity-and-flash-attention.md",
-        "research/deep-surveys/inference-kv-cache-and-speculative-decoding.md",
-        "research/deep-surveys/sharded-parallelism-and-distributed-scaling.md",
-        "research/deep-surveys/smol-ablation-first-design-and-eval-signal.md"
-      ],
-      "all_files": [
-        "research/deep-surveys/attention-alternatives-and-moe-routing.md",
-        "research/deep-surveys/gpu-arithmetic-intensity-and-flash-attention.md",
-        "research/deep-surveys/inference-kv-cache-and-speculative-decoding.md",
-        "research/deep-surveys/sharded-parallelism-and-distributed-scaling.md",
-        "research/deep-surveys/smol-ablation-first-design-and-eval-signal.md",
-        "research/deep-surveys/smol-architecture-rope-nope-and-stability.md",
-        "research/deep-surveys/smol-data-curation-mixtures-and-annealing.md",
-        "research/deep-surveys/smol-post-training-hybrid-thinking-and-chat-templates.md"
-      ]
-    },
     {
       "cluster": "raw-material",
       "file_count": 7,
@@ -68,6 +43,31 @@
         "raw-material/sources/lecture_09.txt",
         "raw-material/sources/lecture_15.txt",
         "raw-material/sources/lecture_16.txt"
+      ]
+    },
+    {
+      "cluster": "research-deep-surveys",
+      "file_count": 8,
+      "new_or_changed": 0,
+      "total_kb": 29.5,
+      "has_mml_packet": false,
+      "needs_action": true,
+      "sample_files": [
+        "research/deep-surveys/attention-alternatives-and-moe-routing.md",
+        "research/deep-surveys/gpu-arithmetic-intensity-and-flash-attention.md",
+        "research/deep-surveys/inference-kv-cache-and-speculative-decoding.md",
+        "research/deep-surveys/sharded-parallelism-and-distributed-scaling.md",
+        "research/deep-surveys/smol-ablation-first-design-and-eval-signal.md"
+      ],
+      "all_files": [
+        "research/deep-surveys/attention-alternatives-and-moe-routing.md",
+        "research/deep-surveys/gpu-arithmetic-intensity-and-flash-attention.md",
+        "research/deep-surveys/inference-kv-cache-and-speculative-decoding.md",
+        "research/deep-surveys/sharded-parallelism-and-distributed-scaling.md",
+        "research/deep-surveys/smol-ablation-first-design-and-eval-signal.md",
+        "research/deep-surveys/smol-architecture-rope-nope-and-stability.md",
+        "research/deep-surveys/smol-data-curation-mixtures-and-annealing.md",
+        "research/deep-surveys/smol-post-training-hybrid-thinking-and-chat-templates.md"
       ]
     },
     {

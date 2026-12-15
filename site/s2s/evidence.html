@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet 02 · Evidence · stanford-cs336-lm-from-scratch-concepts-research S2S</title>
+<meta name="description" content="Evidence and SHA-256 provenance register for stanford-cs336-lm-from-scratch-concepts-research.">
+<meta name="theme-color" content="#3a2e26">
+<link rel="preload" href="fonts/fraunces-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="kit/s2s-tokens.css">
+<link rel="stylesheet" href="kit/s2s-platform.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="hd dk">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <span class="brand-badge">S2S</span>
+      <span>STANFORD-CS336-LM-FROM-SCRATCH-CONCEPTS-RESEARCH</span>
+    </a>
+    <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+    <nav aria-label="Primary">
+      <ul class="nav" id="nav">
+        <li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html" aria-current="page">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li>
+        <li><a href="../studio.html">Studio ↗</a></li>
+        <li><button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark or archival paper theme">Dark</button></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+
+<section class="sec" aria-labelledby="h1-ev">
+  <div class="wrap">
+    <p class="eyebrow">Sheet 02 · Evidence &amp; Provenance Register</p>
+    <h1 id="h1-ev">Every claim, <em>pinned to a file and SHA-256 hash</em></h1>
+    <p class="lead">Auditable ledger generated directly from <code>papers/findings-ledger.json</code> and <code>data/exports/lab-verification-results.json</code>. No synthetic benchmarks or unverified numbers.</p>
+
+    <div class="grid g4" style="margin:22px 0">
+      <div class="card"><p class="eyebrow">Pinned Papers</p><div class="kpi-val s2s-num">0</div><p>In findings-ledger.json</p></div>
+      <div class="card"><p class="eyebrow">SHA-256 Verified</p><div class="kpi-val s2s-num">0</div><p>Local file hashes pinned</p></div>
+      <div class="card"><p class="eyebrow">Zero-GPU Labs</p><div class="kpi-val s2s-num">8</div><p>Deterministic Python PASS</p></div>
+      <div class="card focus"><p class="eyebrow">Review Gate</p><div class="kpi-val rust s2s-num">8 / 8</div><p>Held at claims_allowed: false</p></div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 12px">
+      <input type="search" id="ev-search" placeholder="Filter papers by title, hash, or mechanism..." style="max-width:360px" aria-label="Filter papers">
+      <div class="btn-row" role="group" aria-label="Filter by lens">
+        <button class="chip" type="button" data-lens-filter="all" aria-pressed="true">All lenses</button>
+        <button class="chip" type="button" data-lens-filter="academia" aria-pressed="false">Academia</button>
+        <button class="chip" type="button" data-lens-filter="industrial_lab" aria-pressed="false">Industrial lab</button>
+        <button class="chip" type="button" data-lens-filter="industry" aria-pressed="false">Industry</button>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="papers-tbl">
+        <thead><tr><th>Paper ID</th><th>Finding &amp; Measured Delta</th><th>Lens</th><th>Limit</th><th>Pinned Source &amp; Hash</th><th>Unlocks</th></tr></thead>
+        <tbody><tr><td colspan="6"><span class="ghost-tag">— · papers/findings-ledger.json not wired</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="labs" style="padding-top:8px" aria-labelledby="h2-labs">
+  <div class="wrap">
+    <p class="eyebrow">Deterministic Verification · data/exports/lab-verification-results.json</p>
+    <h2 id="h2-labs" style="margin:6px 0 16px">Zero-GPU Python labs <em>reproducible in milliseconds</em></h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Lab ID</th><th>Topic</th><th>Fundamental Limit</th><th>Verified Metrics</th><th>Takeaway</th></tr></thead>
+        <tbody><tr><td class="mono" style="font-size:12px">lab01_ablation_signal_to_noise</td><td><strong>Every Big Model Starts with a Small Ablation: Signal-to-Noise &amp; Training Compass</strong></td><td><span class="badge rust">sample_support</span></td><td class="mono" style="font-size:12px">sample_count_N=500 · mcq_chance_z_stat=0.721 · continuous_logloss_z_stat=7.45 · signal_to_noise_gain_x=10.34</td><td style="font-size:13.5px;color:var(--s2s-muted)">At N=500 items, a real 2% gain on a chance-level quiz yields an invisible z=0.72 (&lt;1.96), whereas continuous paired held-out log-loss detects it cleanly at z=7.45 (10.3x higher signal-to-noise).</td></tr><tr><td class="mono" style="font-size:12px">lab02_data_mixture_annealing</td><td><strong>The Art of Data Curation: Multi-Stage Mixtures, Deduplication &amp; Mid-Training Annealing</strong></td><td><span class="badge rust">sample_support</span></td><td class="mono" style="font-size:12px">total_clean_budget_pct=15.0 · static_final_clean_error=0.85 · annealed_final_clean_error=0.5315 · error_reduction_pct=37.5</td><td style="font-size:13.5px;color:var(--s2s-muted)">Using the exact same 15% total budget of scarce clean tokens, saving high-signal data for the final 15% annealing stretch cuts final clean-domain error by 37.5% (0.850 -&gt; 0.532).</td></tr><tr><td class="mono" style="font-size:12px">lab03_wsd_vs_cosine_schedule</td><td><strong>Designing the Model Architecture &amp; The Training Marathon: WSD Schedules, GQA, NoPE &amp; Loss Spikes</strong></td><td><span class="badge rust">feedback_or_delay</span></td><td class="mono" style="font-size:12px">early_stop_50_cosine100_loss=0.054 · early_stop_50_wsd_branch_loss=0.0318 · early_stop_loss_reduction_x=1.7 · extended_150_cosine100_loss=0.0107</td><td style="font-size:13.5px;color:var(--s2s-muted)">When a run stops early at step 50, a cosine schedule locked to T=100 stays under-cooled (loss 0.0540), whereas WSD branches into a 15-step cool-down and cuts loss 1.70x to 0.0318.</td></tr><tr><td class="mono" style="font-size:12px">lab04_hybrid_thinking_budget</td><td><strong>Beyond Base Models: Dual-Mode Reasoning (/think vs. /no_think), SFT-to-RL Pipelines &amp; Template Hygiene</strong></td><td><span class="badge rust">incentive_or_proxy_gap</span></td><td class="mono" style="font-size:12px">always_no_think_acc_pct=80.7 · always_think_acc_pct=93.6 · dual_mode_acc_pct=93.6 · always_think_total_tokens=400000</td><td style="font-size:13.5px;color:var(--s2s-muted)">On a 70/30 simple-to-hard workload, dual-mode /think + /no_think matches always-think accuracy (93.6% vs 80.7% direct-only) while slashing generated tokens by 64.8% (400,000 -&gt; 141,000).</td></tr><tr><td class="mono" style="font-size:12px">lab05_attention_and_moe_flops</td><td><strong>Attention Alternatives &amp; Mixture-of-Experts Routing</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">context_length_N=65536 · dense_kv_mb_per_step=1024.0 · hybrid_3_1_mb_per_step=256.8 · kv_traffic_reduction_x=3.99</td><td style="font-size:13.5px;color:var(--s2s-muted)">At N=65536, a 3:1 gated-hybrid cuts per-step attention state traffic 3.99x, while 256-routed/8-active+1-shared MoE delivers 28.6x parameter capacity per active FLOP.</td></tr><tr><td class="mono" style="font-size:12px">lab06_roofline_and_flash_tiling</td><td><strong>GPU Memory Hierarchy, Arithmetic Intensity &amp; FlashAttention Tiling</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">h100_ridge_flops_per_byte=295.2 · naive_attn_intensity=63.0 · flash_attn_intensity=4080.1 · naive_hbm_mb=520.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">At N=8192, naive attention stalls at 63.0 FLOP/byte (below H100&#x27;s 295.2 ridge), while SRAM tiling cuts HBM traffic 64.7x and lifts intensity to 4080.1 FLOP/byte.</td></tr><tr><td class="mono" style="font-size:12px">lab07_fsdp_vs_ddp_memory</td><td><strong>Sharded Parallelism &amp; Distributed Scaling</strong></td><td><span class="badge rust">boundary_constraint</span></td><td class="mono" style="font-size:12px">model_params_billions=14.0 · world_size_gpus=8 · ddp_static_gb_per_gpu=224.0 · fsdp_static_gb_per_gpu=28.0</td><td style="font-size:13.5px;color:var(--s2s-muted)">A 14B AdamW state needs 224 GB per GPU under DDP (OOM on 80 GB H100), whereas 8-way FSDP shards it to 28.0 GB/GPU with 1.0x total collective traffic.</td></tr><tr><td class="mono" style="font-size:12px">lab08_inference_kv_speculative</td><td><strong>Inference Efficiency: KV-Cache Bandwidth, GQA/MLA &amp; Speculative Decoding</strong></td><td><span class="badge rust">waiting_or_movement</span></td><td class="mono" style="font-size:12px">h100_ridge_flops_per_byte=295.2 · prefill_intensity_s2048=2048 · decode_b1_intensity=1 · decode_b256_intensity=256</td><td style="font-size:13.5px;color:var(--s2s-muted)">Single-request decode sits at ~1 FLOP/byte (vs 295.2 H100 ridge); GQA shrinks KV cache 8x to unlock batching, and k=4 speculative decoding (alpha=0.75) yields 3.05 lossless tokens per target weight read.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="ft dk">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">stanford-cs336-lm-from-scratch-concepts-research · Sense-to-Silicon Drawing Set</p>
+      <p style="margin:8px 0 0;max-width:56ch">Every paper hash, Zero-GPU lab metric, product specification, and review-gate count is generated directly from <code>stanford-cs336-lm-from-scratch-concepts-research</code>. Drafts remain <code>claims_allowed: false</code> until human Meaning Review.</p>
+    </div>
+    <nav aria-label="Footer"><ul><li><a href="index.html">Model</a></li><li><a href="how.html">How it works</a></li><li><a href="evidence.html">Evidence</a></li><li><a href="app.html">Review queue</a></li><li><a href="deck.html">Deck</a></li><li><a href="test.html">Test</a></li><li><a href="../studio.html">5-Tab Studio</a></li><li><a href="../learn.html">Workbench</a></li><li><a href="../index.html">Course Home</a></li><li><a href="404.html">404 Sheet</a></li></ul></nav>
+  </div>
+</footer>
+<script src="kit/s2s-platform.js" defer></script>
+<script>
+(function(){
+  const q = document.getElementById("ev-search");
+  const rows = Array.from(document.querySelectorAll("#papers-tbl tbody tr"));
+  const chips = Array.from(document.querySelectorAll("[data-lens-filter]"));
+  let activeLens = "all";
+  function apply(){
+    const term = (q ? q.value : "").trim().toLowerCase();
+    rows.forEach(r => {
+      const lens = r.getAttribute("data-lens") || "";
+      const txt = r.textContent.toLowerCase();
+      const okLens = activeLens === "all" || lens === activeLens;
+      const okTerm = !term || txt.includes(term);
+      r.style.display = (okLens && okTerm) ? "" : "none";
+    });
+  }
+  if (q) q.addEventListener("input", apply);
+  chips.forEach(c => c.addEventListener("click", () => {
+    activeLens = c.getAttribute("data-lens-filter");
+    chips.forEach(x => x.setAttribute("aria-pressed", String(x === c)));
+    apply();
+  }));
+})();
+</script>
+</body>
+</html>
