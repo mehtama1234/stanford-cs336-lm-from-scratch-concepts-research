@@ -1,6 +1,6 @@
 # Signal-Desk Backfill & New-Content Queue — `stanford-cs336-lm-from-scratch-concepts-research`
 
-Generated: `2026-12-15` | Source type: `course` | Drive subfolder: `Signal-Desk-NotebookLM/stanford-cs336-lm-from-scratch-concepts-research/`
+Generated: `2026-12-21` | Source type: `course` | Drive subfolder: `Signal-Desk-NotebookLM/stanford-cs336-lm-from-scratch-concepts-research/`
 Files scanned: **22** (`0` new, `1` changed, `21` unchanged) | Existing MML packets: **8** | Clusters: **3**
 
 ## Bounded Promotion Waves (4 Topics per Wave)
