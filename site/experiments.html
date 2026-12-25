@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Python Experiments — Stanford CS336 (Spring 2026)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/vars.css">
 <style id="s2s-house-kit">
 @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
@@ -51,17 +51,17 @@
   <main class="sd-wrap"><section class="sd-section"><div class="sd-box">
   <span class="sd-pill">information</span>
   <h3>Experiment 1: 32 BPE Merges Shrink Sequence Length</h3>
-  <p>32 greedy byte-pair merges compressed 2040 raw bytes to 424 tokens (4.81x shorter sequence).</p>
-  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="Sequence Length (tokens) before vs after 32 BPE merges">
-  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Sequence Length (tokens) before vs after 32 BPE merges</text>
-  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Raw UTF-8 bytes</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#5c534d"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">2040 tokens</text><text x="16" y="106" font-size="13" fill="currentColor">After 32 BPE merges</text><rect x="270" y="88" width="103" height="24" rx="4" fill="#b54524"/><text x="383" y="105" font-size="13" font-weight="700" fill="currentColor">424 tokens (4.81x)</text></g>
+  <p>32 greedy byte-pair merges compressed 2040 raw bytes to 424 word-pieces (4.81x shorter sequence).</p>
+  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="Sequence Length (word-pieces) before vs after 32 BPE merges">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">Sequence Length (word-pieces) before vs after 32 BPE merges</text>
+  <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Raw UTF-8 bytes</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#5c534d"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">2040 word-pieces</text><text x="16" y="106" font-size="13" fill="currentColor">After 32 BPE merges</text><rect x="270" y="88" width="103" height="24" rx="4" fill="#b54524"/><text x="383" y="105" font-size="13" font-weight="700" fill="currentColor">424 word-pieces (4.81x)</text></g>
 </svg>
 </div><div class="sd-box">
   <span class="sd-pill">waiting_or_movement</span>
   <h3>Experiment 2: Naive O(N^2) Score Matrix vs Tiled O(Nd) Output</h3>
-  <p>At sequence length N=4096 (d=128, fp16), avoiding the N x N score matrix cuts HBM writes from 32.0 MB to 1.0 MB (32x reduction).</p>
-  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="HBM Intermediate Memory (MB) at N=4096, d=128 (fp16)">
-  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">HBM Intermediate Memory (MB) at N=4096, d=128 (fp16)</text>
+  <p>At sequence length N=4096 (d=128, fp16), avoiding the N x N score matrix cuts main chip memory writes from 32.0 MB to 1.0 MB (32x reduction).</p>
+  <svg class="sd-svg" viewBox="0 0 920 144" role="img" aria-label="main chip memory Intermediate Memory (MB) at N=4096, d=128 (fp16)">
+  <text x="16" y="24" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="currentColor">main chip memory Intermediate Memory (MB) at N=4096, d=128 (fp16)</text>
   <g font-family="system-ui, sans-serif"><text x="16" y="62" font-size="13" fill="currentColor">Naive Attention (N x N matrix)</text><rect x="270" y="44" width="500" height="24" rx="4" fill="#5c534d"/><text x="780" y="61" font-size="13" font-weight="700" fill="currentColor">32.0 MB</text><text x="16" y="106" font-size="13" fill="currentColor">Tiled Online Attention (N x d)</text><rect x="270" y="88" width="15" height="24" rx="4" fill="#b54524"/><text x="295" y="105" font-size="13" font-weight="700" fill="currentColor">1.0 MB</text></g>
 </svg>
 </div><div class="sd-box">

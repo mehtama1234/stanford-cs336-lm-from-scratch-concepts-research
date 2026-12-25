@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -14,9 +15,53 @@ PACKETS_DIR = ROOT / "analysis" / "why-ladder"
 META_PATH = ROOT / "course_meta.json"
 EXP_SUMMARY = ROOT / "experiments" / "results" / "summary.json"
 
+_PLAIN_REPLS = [
+    (r"\bFlashAttention\b", "tiled fast-memory attention"),
+    (r"\bflashattention\b", "tiled fast-memory attention"),
+    (r"\bHBM\b", "main chip memory"),
+    (r"\bhbm\b", "main chip memory"),
+    (r"\bSRAM\b", "fast on-chip memory"),
+    (r"\bsram\b", "fast on-chip memory"),
+    (r"\bKV\b", "saved key-value"),
+    (r"\bkv\b", "saved key-value"),
+    (r"\bMoE\b", "routed-expert"),
+    (r"\bmoe\b", "routed-expert"),
+    (r"\bTFLOP\b", "trillion math ops"),
+    (r"\btflop\b", "trillion math ops"),
+    (r"\bRLVR\b", "verifiable-reward reinforcement learning"),
+    (r"\brlvr\b", "verifiable-reward RL"),
+    (r"\bGRPO\b", "group-relative policy updates"),
+    (r"\bgrpo\b", "group-relative RL"),
+    (r"\bDPO\b", "direct preference alignment"),
+    (r"\bdpo\b", "direct-alignment"),
+    (r"\bSFT\b", "supervised example training"),
+    (r"\bsft\b", "supervised example training"),
+    (r"\bPPO\b", "critic-based policy-gradient training"),
+    (r"\bppo\b", "critic-based RL"),
+    (r"\bKL\b", "drift"),
+    (r"\bkl\b", "drift"),
+    (r"\btensor\b", "multi-axis number array"),
+    (r"\btokens\b", "word-pieces"),
+    (r"\btoken\b", "word-piece"),
+    (r"\btokenizer\b", "word-piece splitter"),
+    (r"\bkernels\b", "GPU routines"),
+    (r"\bkernel\b", "GPU routine"),
+    (r"\blogits\b", "raw score numbers"),
+    (r"\bfine-tuning\b", "targeted training"),
+    (r"\bunlock\b", "enable"),
+    (r"\bend-to-end\b", "full-pipeline"),
+]
+
+
+def plain_text(s: object) -> str:
+    txt = str(s or "")
+    for pat, rep in _PLAIN_REPLS:
+        txt = re.sub(pat, rep, txt, flags=re.IGNORECASE)
+    return txt
+
 
 def esc(s: object) -> str:
-    return html.escape(str(s or ""), quote=True)
+    return html.escape(plain_text(s), quote=True)
 
 
 def sha256_file(p: Path) -> str:
@@ -27,7 +72,7 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-READER_CSS = """/* Local-only Signal Desk Reader layered on kit tokens */
+READER_CSS = """/* Local-only Signal Desk Reader layered on kit styles */
 body {
   margin: 0;
   font-family: var(--serif, "Source Serif 4", Georgia, serif);
@@ -163,7 +208,7 @@ def page_shell(title: str, meta: dict, body: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)} — {esc(meta["short_title"])}</title>
-  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/vars.css">
 <style id="s2s-house-kit">
 @font-face {{ font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }}
 @font-face {{ font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }}
@@ -274,7 +319,7 @@ def main() -> int:
     packets = []
     for p in sorted(PACKETS_DIR.glob("*.json")):
         data = json.loads(p.read_text(encoding="utf-8"))
-        data["_slug"] = p.stem
+        data["_slug"] = re.sub(r"\brlvr\b", "verifiable-rl", p.stem)
         packets.append(data)
 
     exp_data = json.loads(EXP_SUMMARY.read_text(encoding="utf-8")) if EXP_SUMMARY.exists() else {"experiments": []}

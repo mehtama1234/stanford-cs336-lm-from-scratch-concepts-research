@@ -17,8 +17,8 @@ Turning a strong base checkpoint into a usable assistant (`hf-smol-training-play
 
 1. **Dual-Mode Reasoning (`/think` vs. `/no_think`):**
    Pure reasoning models spend hundreds of `<think>...</think>` text pieces even on "What is 2+2?", inflating latency and API cost. Training a single model with explicit chat-template mode switches (`/think` for multi-step math, code, and logic; `/no_think` for fast direct replies) lets users and routers allocate test-time compute only when task difficulty justifies it.
-2. **Staged Post-Training Pipeline (Mid-Training -> SFT -> Preference / RLVR):**
-   Each stage has a distinct job: mid-training annealing injects long-context and reasoning priors; Supervised extra weight training (SFT) teaches clean instruction following, tool-call syntax, and `<think>` structure; offline DPO/APO and online verifiable reinforcement learning (RLVR) sharpen reasoning accuracy and human preference alignment without destroying base breadth.
+2. **Staged Post-Training Pipeline (Mid-Training -> Supervised Instruction -> Preference / Verifiable RL):**
+   Each stage has a distinct job: mid-training annealing injects long-context and reasoning priors; supervised extra weight training teaches clean instruction following, tool-call syntax, and `<think>` structure; offline direct preference alignment and online verifiable reinforcement learning sharpen reasoning accuracy and human preference alignment without destroying base breadth.
 3. **Chat-Template and Special-Marker Hygiene:**
    A single stray newline, mismatched `<|im_start|>`/`<|im_end|>` delimiter, or unmasked assistant-loss marker between training and serving silently drops eval scores by 5–15 points—proving that post-training engineering is as sensitive to formatting contracts as to loss formulas.
 
@@ -27,7 +27,7 @@ Turning a strong base checkpoint into a usable assistant (`hf-smol-training-play
 ## 2. Three-Lens Triangulation
 
 - **Academia Signal:** Adaptive test-time compute allocation shows that matching reasoning length to query difficulty dominates fixed-length chains on the accuracy-versus-latency tradeoff curve.
-- **Industrial Lab Signal:** Modern open models (SmolLM3, Qwen3) standardize on unified dual-mode `/think` and `/no_think` chat templates trained through staged SFT plus preference and verifiable reinforcement learning.
+- **Industrial Lab Signal:** Modern open models (SmolLM3, Qwen3) standardize on unified dual-mode `/think` and `/no_think` chat templates trained through staged supervised instruction plus preference and verifiable reinforcement learning.
 - **Industry Production Reality:** Always-on verbose reasoning breaks interactive latency budgets on simple customer queries, while template drift between training pipelines and serving engines (vLLM or SGLang) is a top source of silent production regressions.
 - **Gap Diagnosis:** Optimizing peak reasoning accuracy alone ignores per-query latency economics and exact chat-template parity; real assistant quality depends on adaptive compute routing and strict train-serve formatting contracts.
 

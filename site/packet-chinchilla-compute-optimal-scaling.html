@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Why Compute-Optimal Training Balances Model Size and Data Tokens Together — Stanford CS336 (Spring 2026)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
+  <title>Why Compute-Optimal Training Balances Model Size and Data word-pieces Together — Stanford CS336 (Spring 2026)</title>
+  <link rel="stylesheet" href="kit/vars.css">
 <style id="s2s-house-kit">
 @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
@@ -44,7 +44,7 @@
   <header class="sd-hero">
     <div class="sd-wrap">
       <div class="sd-kicker">course_concept:cs336-chinchilla-scaling-laws · sample_support</div>
-      <h1>Why Compute-Optimal Training Balances Model Size and Data Tokens Together</h1>
+      <h1>Why Compute-Optimal Training Balances Model Size and Data word-pieces Together</h1>
       <p class="sd-lead">With a fixed study budget, should you build a bigger notebook or read more examples?</p>
     </div>
   </header>
@@ -60,11 +60,11 @@
     <section class="sd-section">
       <h2>5-Rung Why-Ladder</h2>
       <div class="sd-box">
-        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>IsoFLOP scaling laws fit loss as a power law in both model size N and training tokens D under a fixed compute budget C ≈ 6ND.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Allocating extra compute roughly equally to growing model size and growing training tokens avoids starving a huge model of data or saturating a tiny model with too much data.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>IsoFLOP scaling laws fit loss as a power law in both model size N and training word-pieces D under a fixed compute budget C ≈ 6ND.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Allocating extra compute roughly equally to growing model size and growing training word-pieces avoids starving a huge model of data or saturating a tiny model with too much data.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (sample_support)</div><p>Training compute is a fixed budget, and both finite capacity and finite sample support impose irreducible error floors if either side is neglected.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>Hiring a genius analyst with only three pages of notes fails just like giving a toddler an entire library; both brain size and reading time must grow together.</p></div>
-        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If inference cost dominates total lifetime compute, over-training a smaller model far past the training-optimal token ratio beats the Chinchilla split.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">5. Disproof Test</div><p>If inference cost dominates total lifetime compute, over-training a smaller model far past the training-optimal word-piece ratio beats the Chinchilla split.</p></div>
       </div>
     </section>
     <section class="sd-section">
@@ -82,7 +82,7 @@
     <section class="sd-section">
       <h2>Layer 3 — Precise Terms &amp; Pinned Provenance</h2>
       <div class="sd-box">
-        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>IsoFLOP curve</strong></td><td>A plot of validation error across model sizes that all spend the exact same total training compute.</td></tr><tr><td><strong>Chinchilla scaling</strong></td><td>Empirical finding that training-optimal model size and token count should scale roughly proportionally with compute.</td></tr></tbody></table>
+        <table class="sd-table"><thead><tr><th>Term</th><th>Plain Meaning</th></tr></thead><tbody><tr><td><strong>IsoFLOP curve</strong></td><td>A plot of validation error across model sizes that all spend the exact same total training compute.</td></tr><tr><td><strong>Chinchilla scaling</strong></td><td>Empirical finding that training-optimal model size and word-piece count should scale roughly proportionally with compute.</td></tr></tbody></table>
         <p style="margin-top:1rem;"><strong>Pinned source:</strong> <code>raw-material/sources/lecture_09.txt</code> (SHA-256: <code>95b4a84cd07157e9...</code>, scope: <code>selected_sections_read</code>)</p>
         <p><strong>Review gate:</strong> <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</p>
         <p><strong>Evidence boundaries:</strong> Covers training-compute-optimal scaling from CS336 Lecture 9; inference-optimal over-training intentionally departs from this ratio.</p>

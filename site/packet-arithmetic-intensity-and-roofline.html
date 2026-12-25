@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Why Moving Data Limits Modern Hardware More Than Doing Math — Stanford CS336 (Spring 2026)</title>
-  <link rel="stylesheet" href="kit/tokens.css">
+  <link rel="stylesheet" href="kit/vars.css">
 <style id="s2s-house-kit">
 @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
@@ -60,7 +60,7 @@
     <section class="sd-section">
       <h2>5-Rung Why-Ladder</h2>
       <div class="sd-box">
-        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Resource accounting tracks both floating-point operations and bytes moved between main memory and fast on-chip SRAM to compute arithmetic intensity.</p></div>
+        <div class="sd-rung"><div class="sd-rung-label">1. What Changed</div><p>Resource accounting tracks both floating-point operations and bytes moved between main memory and fast on-chip fast on-chip memory to compute arithmetic intensity.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">2. Why It Helps (Mechanism)</div><p>Measuring operations per byte moved reveals whether a layer is starved waiting for memory transfers rather than waiting for math units.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">3. Why That Matters (waiting_or_movement)</div><p>Chip compute speed has grown far faster than memory bandwidth, so operations with low reuse sit idle waiting for data movement.</p></div>
         <div class="sd-rung"><div class="sd-rung-label">4. Simple Picture</div><p>A fast chef who can chop ten onions per second still finishes slowly if every onion must be fetched one at a time from a warehouse across town.</p></div>
@@ -76,7 +76,7 @@
         <p><strong>Same mechanism:</strong> Total time is bounded by physical travel between storage and work site, not local processing speed.</p>
         <p><strong>Strong answer:</strong> Identifies travel time as the bottleneck and recommends batching items per aisle trip rather than buying a faster scanner.</p>
         <p><strong>Partial answer:</strong> Notes the scanner is already fast enough but does not propose increasing work per trip.</p>
-        <p><strong>Misconception:</strong> Assumes any 10x hardware upgrade on the compute unit yields a 10x end-to-end speedup.</p>
+        <p><strong>Misconception:</strong> Assumes any 10x hardware upgrade on the compute unit yields a 10x full-pipeline speedup.</p>
       </div>
     </section>
     <section class="sd-section">

@@ -40,10 +40,10 @@ Every design choice in building a language model from scratch hits one of four f
 | `lab02_data_mixture_annealing` | Late-stage clean data annealing vs. static mix | $37.5\%$ error drop ($0.8500 \to 0.5315$) | `sample_support` |
 | `lab03_wsd_vs_cosine_schedule` | WSD plateau + branch decay vs. fixed cosine | $1.70\times$ lower early-stop loss ($0.0318$ vs. $0.0540$) | `feedback_or_delay` |
 | `lab04_hybrid_thinking_budget` | Routed `/think` + `/no_think` vs. always-`/think` | $93.6\%$ accuracy with $64.8\%$ fewer text pieces | `incentive_or_proxy_gap` |
-| `lab05_attention_and_moe_flops` | 3:1 gated-hybrid attention & 256-choose-8+1 routing | $3.99\times$ less KV traffic; $28.56\times$ capacity/FLOP | `waiting_or_movement` |
-| `lab06_roofline_and_flash_tiling` | On-chip SRAM tiling vs. naive off-chip attention | $64.7\times$ less HBM traffic ($4080.1$ vs. $63.0$ op/B) | `waiting_or_movement` |
+| `lab05_attention_and_moe_flops` | 3:1 gated-hybrid attention & 256-choose-8+1 routing | $3.99\times$ less saved key-value traffic; $28.56\times$ capacity/FLOP | `waiting_or_movement` |
+| `lab06_roofline_and_flash_tiling` | Fast on-chip memory tiling vs. naive off-chip attention | $64.7\times$ less main-memory traffic ($4080.1$ vs. $63.0$ op/B) | `waiting_or_movement` |
 | `lab07_fsdp_vs_ddp_memory` | 8-way FSDP sharding vs. replicated DDP (14B model) | $8\times$ less static RAM ($28.0$ vs. $224.0$ GB/GPU) | `boundary_constraint` |
-| `lab08_inference_kv_speculative` | GQA KV compression & 4-step draft-and-verify | $8.0\times$ smaller KV; $3.05$ pieces/target pass | `waiting_or_movement` |
+| `lab08_inference_kv_speculative` | Grouped key-value compression & 4-step draft-and-verify | $8.0\times$ smaller saved cache; $3.05$ pieces/target pass | `waiting_or_movement` |
 
 ---
 
