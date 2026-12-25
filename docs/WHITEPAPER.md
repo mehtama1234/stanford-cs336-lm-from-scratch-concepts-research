@@ -32,7 +32,7 @@ Every design choice in building a language model from scratch hits one of four f
 
 ---
 
-## 2. Verification Summary Across All 8 Deterministic Labs
+## 2. Quantitative Findings Across Eight Deterministic Python Experiments
 
 | Lab | Core Mechanism | Key Verified Metric | Fundamental Limit |
 | :--- | :--- | :--- | :--- |

@@ -165,13 +165,13 @@ def page_shell(title: str, meta: dict, body: str) -> str:
   <title>{esc(title)} — {esc(meta["short_title"])}</title>
   <link rel="stylesheet" href="kit/tokens.css">
 <style id="s2s-house-kit">
-@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
-@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
-@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
-:root {
+@font-face {{ font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }}
+@font-face {{ font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }}
+@font-face {{ font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }}
+@font-face {{ font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }}
+@font-face {{ font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }}
+@font-face {{ font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }}
+:root {{
   --font-display: 'Fraunces', Georgia, serif;
   --font-body: 'Inter Tight', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -185,7 +185,7 @@ def page_shell(title: str, meta: dict, body: str) -> str:
   --espresso: #3a2e26;
   --peach: #e3b98f;
   --rust: #9b4019;
-}
+}}
 </style>
   <link rel="stylesheet" href="reader.css">
 </head>
@@ -194,8 +194,8 @@ def page_shell(title: str, meta: dict, body: str) -> str:
     <div class="sd-brand"><a href="earlier-index.html">{esc(meta["short_title"])}</a></div>
     <div>
       <a href="earlier-index.html">Start</a>
-      <a href="experiments.html">Zero-GPU Lab</a>
-      <a href="earlier-sources.html">Evidence Ledger</a>
+      <a href="experiments.html">Python Experiments</a>
+      <a href="earlier-sources.html">Pinned Sources</a>
       <button class="sd-btn" id="themeToggle" type="button">Theme</button>
     </div>
   </nav>
@@ -203,7 +203,7 @@ def page_shell(title: str, meta: dict, body: str) -> str:
   <footer class="sd-footer">
     <div class="sd-wrap">
       <strong>{esc(meta["title"])}</strong> · Source-pinned first-principles research lab.
-      All draft packets remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
+      All draft concepts remain <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>) until human Meaning Review.
     </div>
   </footer>
   <script>
@@ -224,7 +224,7 @@ def page_shell(title: str, meta: dict, body: str) -> str:
 
 
 def pipeline_svg(packet_count: int, exp_count: int) -> str:
-    return f"""<svg class="sd-svg" viewBox="0 0 1160 220" role="img" aria-label="First-Principles Pipeline">
+    return f"""<svg class="sd-svg" viewBox="0 0 1160 220" role="img" aria-label="How Every Concept Connects Evidence to First Principles">
   <rect x="0" y="0" width="1160" height="220" fill="none"/>
   <g font-family="system-ui, sans-serif" font-size="14">
     <rect x="28" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
@@ -234,18 +234,18 @@ def pipeline_svg(packet_count: int, exp_count: int) -> str:
     <line x1="268" y1="105" x2="318" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="318" y="45" width="250" height="120" rx="12" fill="none" stroke="#b54524" stroke-width="2.5"/>
     <text x="338" y="80" font-weight="700" fill="#b54524">2. 5-Rung Why-Ladder</text>
-    <text x="338" y="106" fill="currentColor" opacity="0.85">{packet_count} validated MML packets</text>
+    <text x="338" y="106" fill="currentColor" opacity="0.85">Plain-language concept guides</text>
     <text x="338" y="130" fill="currentColor" opacity="0.85">Everyday words to 6 limits</text>
     <line x1="568" y1="105" x2="618" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="618" y="45" width="240" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
-    <text x="638" y="80" font-weight="700" fill="currentColor">3. Zero-GPU Lab</text>
-    <text x="638" y="106" fill="currentColor" opacity="0.8">{exp_count} deterministic experiments</text>
+    <text x="638" y="80" font-weight="700" fill="currentColor">3. Python Experiments</text>
+    <text x="638" y="106" fill="currentColor" opacity="0.8">Deterministic local runs</text>
     <text x="638" y="130" fill="currentColor" opacity="0.8">Measured local reruns</text>
     <line x1="858" y1="105" x2="908" y2="105" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
     <rect x="908" y="45" width="224" height="120" rx="12" fill="none" stroke="currentColor" stroke-opacity="0.35"/>
     <text x="928" y="80" font-weight="700" fill="currentColor">4. Meaning Review</text>
     <text x="928" y="106" fill="currentColor" opacity="0.8">Human gate + transfer</text>
-    <text x="928" y="130" fill="currentColor" opacity="0.8">Atlas-ready graph</text>
+    <text x="928" y="130" fill="currentColor" opacity="0.8">Verified concept map</text>
   </g>
 </svg>"""
 
@@ -300,20 +300,20 @@ def main() -> int:
       <h1>{esc(meta["hero_question"])}</h1>
       <p class="sd-lead">{esc(meta["hero_answer"])}</p>
       <div class="sd-stats">
-        <div class="sd-stat"><strong>{len(packets)}</strong><span>Validated Why-Ladder Packets</span></div>
-        <div class="sd-stat"><strong>{len(limits)}</strong><span>Fundamental Limits Covered</span></div>
-        <div class="sd-stat"><strong>{len(experiments)}</strong><span>Zero-GPU Verification Labs</span></div>
-        <div class="sd-stat"><strong>{esc(meta["source_count"])}</strong><span>Pinned Primary Source Files</span></div>
+        <div class="sd-stat"><strong>Everyday Words</strong><span>Every concept starts with a plain puzzle</span></div>
+        <div class="sd-stat"><strong>{len(limits)} Limits</strong><span>Fundamental limits behind every mechanism</span></div>
+        <div class="sd-stat"><strong>Reproducible</strong><span>Deterministic local Python experiments</span></div>
+        <div class="sd-stat"><strong>Source-Pinned</strong><span>Every claim tied to a hashed course file</span></div>
       </div>
     </div>
   </header>
   <main class="sd-wrap">
     <section class="sd-section">
-      <h2>First-Principles Pipeline</h2>
+      <h2>How Every Concept Connects Evidence to First Principles</h2>
       {pipeline_svg(len(packets), len(experiments))}
     </section>
     <section class="sd-section">
-      <h2>Core Concept Packets (Everyday Words First)</h2>
+      <h2>Core Concepts (Everyday Words First)</h2>
       <div class="sd-grid">{''.join(cards)}</div>
     </section>
   </main>
@@ -393,14 +393,14 @@ def main() -> int:
     exp_body = f"""
   <header class="sd-hero">
     <div class="sd-wrap">
-      <div class="sd-kicker">Deterministic Pure-Python Lab</div>
-      <h1>Zero-GPU Verification Experiments</h1>
+      <div class="sd-kicker">Deterministic Pure-Python Experiments</div>
+      <h1>Testing the Core Mechanisms in Plain Python</h1>
       <p class="sd-lead">Measured local reruns testing the core quantitative mechanisms behind {esc(meta["short_title"])}.</p>
     </div>
   </header>
   <main class="sd-wrap"><section class="sd-section">{''.join(exp_blocks)}</section></main>
 """
-    (SITE / "experiments.html").write_text(page_shell("Zero-GPU Lab", meta, exp_body), encoding="utf-8")
+    (SITE / "experiments.html").write_text(page_shell("Python Experiments", meta, exp_body), encoding="utf-8")
 
     src_rows = []
     for p in packets:
@@ -412,19 +412,19 @@ def main() -> int:
     src_body = f"""
   <header class="sd-hero">
     <div class="sd-wrap">
-      <div class="sd-kicker">Provenance &amp; Audit Ledger</div>
+      <div class="sd-kicker">Verified Course Sources</div>
       <h1>Pinned Sources &amp; Review Gate</h1>
       <p class="sd-lead">Official course URL: <a style="color:#f7c7a9" href="{esc(meta['official_url'])}">{esc(meta['official_url'])}</a></p>
     </div>
   </header>
   <main class="sd-wrap"><section class="sd-section">
     <table class="sd-table">
-      <thead><tr><th>Packet ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
+      <thead><tr><th>Concept ID</th><th>Pinned Local Source</th><th>SHA-256</th><th>Review Status</th></tr></thead>
       <tbody>{''.join(src_rows)}</tbody>
     </table>
   </section></main>
 """
-    (SITE / "earlier-sources.html").write_text(page_shell("Evidence Ledger", meta, src_body), encoding="utf-8")
+    (SITE / "earlier-sources.html").write_text(page_shell("Pinned Sources", meta, src_body), encoding="utf-8")
 
     manifest = {"files": {}}
     for f in sorted(SITE.glob("*")):
