@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Movement, Signal Quality, and State Sharding in Language Models — Whitepaper</title>
+  <style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+    :root {
+      --bg: #f4ede1;
+      --surface: #fbf8f2;
+      --surface-alt: #ece4d5;
+      --line: #dccfba;
+      --ink: #211a16;
+      --muted: #54493f;
+      --line-strong: #8f7d69;
+      --espresso: #3a2e26;
+      --sand: #e3b98f;
+      --accent: #9b4019;
+      --rust: #9b4019;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter Tight', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg-paper: var(--bg);
+      --bg-surface: var(--surface-alt);
+      --bg-card: var(--surface);
+      --ink-primary: var(--ink);
+      --ink-heading: var(--espresso);
+      --ink-muted: var(--muted);
+      --accent-copper: var(--accent);
+      --accent-terracotta: var(--rust);
+      --accent-teal: var(--line-strong);
+      --border-warm: var(--line);
+      --border-strong: var(--line-strong);
+      --font-serif: var(--font-display);
+      --font-sans: var(--font-body);
+    }
+    h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.68;
+      -webkit-font-smoothing: antialiased;
+    }
+    body { margin: 0; padding: 0; background-color: var(--bg-paper); }
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(244, 237, 225, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .topbar-brand {
+      font-family: var(--font-mono); font-size: 0.78rem;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--ink-muted); font-weight: 600;
+    }
+    .topbar-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+    .btn-print {
+      font-family: var(--font-sans); font-size: 0.82rem; font-weight: 600;
+      color: #f4ede1; background-color: var(--ink-heading);
+      border: 1px solid var(--ink-heading); padding: 0.42rem 0.9rem;
+      border-radius: 6px; cursor: pointer; transition: background-color 0.15s ease;
+    }
+    .btn-print:hover { background-color: var(--accent-copper); border-color: var(--accent-copper); }
+    .btn-link {
+      font-family: var(--font-sans); font-size: 0.82rem; font-weight: 500;
+      color: var(--ink-heading); text-decoration: none;
+      padding: 0.4rem 0.75rem; border: 1px solid var(--border-strong);
+      border-radius: 6px; background: var(--bg-surface);
+    }
+    .btn-link:hover { border-color: var(--accent-copper); color: var(--accent-copper); }
+    .container { max-width: 960px; margin: 0 auto; padding: 2.5rem 1.75rem 5rem; }
+    .hero { border-bottom: 2px solid var(--ink-heading); padding-bottom: 2rem; margin-bottom: 2.25rem; }
+    .kicker {
+      font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent-copper); margin-bottom: 0.75rem;
+    }
+    h1 {
+      font-family: var(--font-serif); font-size: clamp(2.1rem, 4vw, 3rem);
+      line-height: 1.12; font-weight: 700; color: var(--ink-heading);
+      margin: 0 0 1rem 0; letter-spacing: -0.015em;
+    }
+    .subtitle {
+      font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.48;
+      color: var(--ink-muted); margin: 0 0 1.4rem 0; max-width: 780px;
+    }
+    .meta-strip {
+      display: flex; flex-wrap: wrap; gap: 0.65rem 1.5rem;
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);
+      background: var(--bg-surface); border: 1px solid var(--border-warm);
+      border-radius: 8px; padding: 0.75rem 1rem;
+    }
+    .meta-strip strong { color: var(--ink-heading); }
+    .abstract-box {
+      background: var(--bg-surface); border-left: 4px solid var(--accent-copper);
+      padding: 1.25rem 1.5rem; border-radius: 0 8px 8px 0; margin-bottom: 2.25rem;
+    }
+    .abstract-box h2 {
+      font-family: var(--font-mono); font-size: 0.8rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent-copper);
+      margin: 0 0 0.5rem 0; border: none; padding: 0;
+    }
+    .abstract-box p { margin: 0; font-size: 0.98rem; color: var(--ink-primary); }
+    .toc {
+      background: var(--bg-card); border: 1px solid var(--border-warm);
+      border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 2.75rem;
+    }
+    .toc-title {
+      font-family: var(--font-mono); font-size: 0.78rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--ink-muted); margin: 0 0 0.75rem 0; font-weight: 600;
+    }
+    .toc-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.45rem 1.5rem; list-style: none; padding: 0; margin: 0; font-size: 0.9rem;
+    }
+    .toc-grid a { color: var(--ink-heading); text-decoration: none; border-bottom: 1px solid transparent; }
+    .toc-grid a:hover { color: var(--accent-copper); border-bottom-color: var(--accent-copper); }
+    h2 {
+      font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.22;
+      color: var(--ink-heading); margin: 3rem 0 1rem 0;
+      padding-bottom: 0.45rem; border-bottom: 1px solid var(--border-strong);
+    }
+    h3 {
+      font-family: var(--font-serif); font-size: 1.32rem; line-height: 1.28;
+      color: var(--ink-heading); margin: 1.8rem 0 0.65rem 0;
+    }
+    p { margin: 0 0 1rem 0; }
+    code {
+      font-family: var(--font-mono); font-size: 0.86em; background: var(--bg-surface);
+      padding: 0.12em 0.36em; border-radius: 4px; color: var(--ink-heading);
+      border: 1px solid var(--border-warm);
+    }
+    .limit-badge {
+      display: inline-block; font-family: var(--font-mono); font-size: 0.74rem;
+      font-weight: 600; padding: 0.18rem 0.55rem; border-radius: 999px;
+      background: #f4ede1; color: var(--accent-copper); border: 1px solid #8f7d69;
+      vertical-align: middle; margin-left: 0.35rem;
+    }
+    .limit-badge.teal { background: #ece4d5; color: var(--ink-muted); border-color: #8f7d69; }
+    .metric-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.85rem; margin: 1.25rem 0 1.75rem;
+    }
+    .metric-card {
+      background: var(--bg-card); border: 1px solid var(--border-warm);
+      border-top: 3px solid var(--accent-copper); border-radius: 8px; padding: 0.9rem 1rem;
+    }
+    .metric-card.teal { border-top-color: var(--accent-teal); }
+    .metric-val {
+      font-family: var(--font-mono); font-size: 1.32rem; font-weight: 700;
+      color: var(--ink-heading); line-height: 1.2;
+    }
+    .metric-label { font-size: 0.8rem; color: var(--ink-muted); margin-top: 0.25rem; }
+    figure.visual-block {
+      margin: 1.75rem 0 2.25rem; background: var(--bg-card);
+      border: 1px solid var(--border-strong); border-radius: 12px;
+      overflow: hidden; box-shadow: 0 2px 10px rgba(33, 26, 22, 0.04);
+      break-inside: avoid; page-break-inside: avoid;
+    }
+    .visual-header {
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-warm);
+      padding: 0.75rem 1.25rem; display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .visual-tag {
+      font-family: var(--font-mono); font-size: 0.74rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent-copper);
+    }
+    .visual-tag.teal { color: var(--ink-muted); }
+    .visual-title {
+      font-family: var(--font-serif); font-size: 1.08rem; font-weight: 600;
+      color: var(--ink-heading); margin: 0;
+    }
+    .visual-media { padding: 1rem 1.25rem 0.75rem; background: #fbf8f2; text-align: center; }
+    .visual-media svg { width: 100%; height: auto; display: block; }
+    figcaption.callout-panel {
+      padding: 1rem 1.25rem 1.25rem; background: var(--bg-paper);
+      border-top: 1px solid var(--border-warm);
+    }
+    .callout-lead {
+      font-size: 0.92rem; color: var(--ink-heading); font-weight: 600; margin-bottom: 0.65rem;
+    }
+    .callout-list {
+      margin: 0; padding: 0; list-style: none;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.6rem 1.15rem;
+    }
+    .callout-list li {
+      font-size: 0.87rem; line-height: 1.5; color: var(--ink-primary);
+      display: flex; gap: 0.55rem; align-items: flex-start;
+    }
+    .num-pill {
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      width: 1.35rem; height: 1.35rem; border-radius: 50%;
+      background: var(--accent-copper); color: #f4ede1;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700; margin-top: 0.1rem;
+    }
+    .num-pill.teal { background: var(--accent-teal); }
+    .causal-note {
+      background: #f4ede1; border-left: 3px solid var(--accent-teal);
+      padding: 0.85rem 1.1rem; border-radius: 0 6px 6px 0;
+      margin: 1rem 0 1.5rem; font-size: 0.93rem; break-inside: avoid;
+    }
+    .causal-note strong { color: var(--espresso); }
+    .table-wrap {
+      overflow-x: auto; margin: 1.5rem 0 2.5rem;
+      border: 1px solid var(--border-strong); border-radius: 10px;
+      background: var(--bg-card); break-inside: avoid;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th {
+      background: var(--bg-surface); color: var(--ink-heading);
+      font-family: var(--font-mono); font-size: 0.75rem;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      text-align: left; padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--border-strong);
+    }
+    td { padding: 0.65rem 0.9rem; border-bottom: 1px solid var(--border-warm); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    footer {
+      margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .sd-ico { flex-shrink: 0; vertical-align: middle; }
+    h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+    @media print {
+      @page { size: letter; margin: 0.6in 0.65in; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      html, body { font-size: 10.5pt; background: #fbf8f2; }
+      .topbar { display: none !important; }
+      .container { max-width: 100%; padding: 0; }
+      figure.visual-block, .metric-row, .causal-note, .abstract-box, .toc, .table-wrap {
+        break-inside: avoid; page-break-inside: avoid;
+      }
+      h2, h3 { break-after: avoid; page-break-after: avoid; }
+      .visual-block { box-shadow: none; border-color: #8f7d69; }
+      a { color: var(--ink-heading); text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">Stanford CS336 · Language Modeling From Scratch</div>
+    <div class="topbar-actions">
+      <a class="btn-link" href="index.html">Portal</a>
+      <a class="btn-link" href="deck.html">Deck</a>
+      <a class="btn-link" href="learn.html">Study Cards</a>
+      <button type="button" class="btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="kicker">First-Principles Systems &amp; Modeling Whitepaper · 8 Mechanisms · 8 Labs</div>
+      <h1>Building and Serving Language Models Depends on <em>Data Movement, Signal Quality, and Sharding</em></h1>
+      <p class="subtitle">Why training runs and serving clusters stall long before reaching peak chip math speed—and how continuous loss sensors, late annealing, WSD schedules, on-chip tiling, sharding, and draft-and-verify decoding fix them.</p>
+      <div class="meta-strip">
+        <span><strong>Source Anchor:</strong> <code>research/deep-surveys/*.md</code> (lectures 04–10 + Smol Playbook) + 8 deterministic labs</span>
+        <span><strong>Review Status:</strong> <code>draft_awaiting_meaning_review</code></span>
+        <span><strong>Gate:</strong> <code>claims_allowed: false</code></span>
+      </div>
+    </section>
+
+    <section class="abstract-box">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#3a2e26"/></svg><span>Why Peak Chip Math Speed Rarely Governs Real Training or Serving Speed</span></h2>
+      <p>Raw arithmetic speed has outgrown memory bandwidth, cluster link speed, and noisy evaluation signals. Across all eight surveys and verification experiments in Stanford CS336, real speed and capability come from matching data movement, schedule flexibility, and signal density to four fundamental limits: <code>waiting_or_movement</code>, <code>boundary_constraint</code>, <code>sample_support</code>, and <code>feedback_or_delay</code> / <code>incentive_or_proxy_gap</code>.</p>
+    </section>
+
+    <nav class="toc">
+      <div class="toc-title">Causal Roadmap: Mechanisms, Limits, and Measured Thresholds</div>
+      <ol class="toc-grid">
+        <li><a href="#sec-1">1. Continuous Loss Sensors Beat Noisy Quizzes 10.34x; Late Annealing Cuts Error 37.5%</a></li>
+        <li><a href="#sec-2">2. Flexible WSD Plateaus and Difficulty Routing Cut Waste Without Losing Accuracy</a></li>
+        <li><a href="#sec-3">3. On-Chip Tiling and Sparse Routing Cut Memory Traffic 64.7x and Lift Capacity 28.56x</a></li>
+        <li><a href="#sec-4">4. 8-Way State Sharding and Grouped-KV Speculation Break Capacity and Decode Walls</a></li>
+      </ol>
+    </nav>
+
+    <section id="sec-1">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>1. Continuous Loss Sensors Beat Noisy Quizzes 10.34x; Late Annealing Cuts Error 37.5% <span class="limit-badge teal">sample_support</span></span></h2>
+      <p>At small proxy scale (<code>N = 500</code> items), hard multiple-choice quizzes sit near random guessing, hiding a real <code>2%</code> gain at <code>z = 0.721</code> (statistically invisible). Continuous paired held-out log-loss detects the exact same gain at <code>z = 7.45</code>—a <code>10.34x</code> signal-to-noise advantage (<code>lab01_ablation_signal_to_noise</code>).</p>
+      <p>Using the exact same <code>15.0%</code> budget of scarce high-signal math and code text pieces, saving them for the final <code>15%</code> learning-rate decay phase cuts final clean-domain error by <code>37.5%</code> (from <code>0.8500</code> to <code>0.5315</code>) compared to static uniform mixing (<code>lab02_data_mixture_annealing</code>).</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">z = 7.45</div><div class="metric-label">Continuous log-loss signal (vs 0.721)</div></div>
+        <div class="metric-card teal"><div class="metric-val">10.34x</div><div class="metric-label">Signal-to-noise advantage</div></div>
+        <div class="metric-card teal"><div class="metric-val">0.5315</div><div class="metric-label">Late-anneal error (vs 0.8500)</div></div>
+        <div class="metric-card"><div class="metric-val">-37.5%</div><div class="metric-label">Clean-domain error reduction</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag teal">Inline Bar Comparison · lab01 &amp; lab02</span>
+          <p class="visual-title">Ablation Signal-to-Noise (7.45 vs 0.721) &amp; Late-Stage Annealing Error Drop (-37.5%)</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Signal Power (z-Score) &amp; Clean-Domain Error Reduction">
+<rect x="0" y="0" width="760" height="248" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Signal Power (z-Score) &amp; Clean-Domain Error Reduction</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab01_ablation_signal_to_noise &amp; lab02_data_mixture_annealing</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Chance Quiz (2% gain, N=500)</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="30.7" height="24" rx="4" fill="#8f7d69"/>
+<text x="258.7" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">z = 0.721 (Invisible)  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Paired Log-Loss (2% gain)</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="317.6" height="24" rx="4" fill="#9b4019"/>
+<text x="545.6" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">z = 7.45 (10.34x SNR)  [2]</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Static 15% Mix Error (x10)</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="362.4" height="24" rx="4" fill="#8f7d69"/>
+<text x="590.4" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">0.8500 error</text>
+<text x="208" y="200" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Late-Decay Annealing (x10)</text>
+<rect x="220" y="184" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="184" width="226.6" height="24" rx="4" fill="#9b4019"/>
+<text x="454.6" y="200" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">0.5315 (-37.5% error)  [3]</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Why Smooth Sensors and Late Concentration Matter at Fixed Compute:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>10.34x Stronger Signal:</strong> Continuous held-out log-loss detects 2% improvements at N=500 without quiz noise.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>37.5% Lower Error:</strong> Concentrating scarce clean corpora in the final 15% decay beats uniform mixing.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-2">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>2. Flexible WSD Plateaus and Difficulty Routing Cut Waste Without Losing Accuracy <span class="limit-badge">feedback_or_delay</span></span></h2>
+      <p>Classic cosine schedules lock in total step count <code>T</code> before step 1. When a run stops early at step 50 against a <code>T = 100</code> cosine schedule, weights remain under-cooled (loss <code>0.0540</code>), whereas Warmup-Stable-Decay (WSD) branches into a 15-step cool-down and cuts loss <code>1.70x</code> to <code>0.0318</code> (<code>lab03_wsd_vs_cosine_schedule</code>).</p>
+      <p>At test time on a 70/30 simple-to-hard workload, routing simple queries to <code>/no_think</code> and hard queries to <code>/think</code> matches always-<code>/think</code> accuracy (<code>93.6%</code> vs. <code>80.7%</code> direct-only) while cutting generated text pieces by <code>64.8%</code> (<code>400,000 -> 141,000</code> in <code>lab04_hybrid_thinking_budget</code>).</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">0.0318</div><div class="metric-label">WSD early-stop loss (vs 0.0540)</div></div>
+        <div class="metric-card"><div class="metric-val">1.70x</div><div class="metric-label">Early-stop loss improvement</div></div>
+        <div class="metric-card teal"><div class="metric-val">93.6%</div><div class="metric-label">Dual-mode routed accuracy</div></div>
+        <div class="metric-card teal"><div class="metric-val">-64.8%</div><div class="metric-label">Generated pieces (400k -&gt; 141k)</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Inline Bar Comparison · lab03 &amp; lab04</span>
+          <p class="visual-title">WSD Early-Stop Loss (1.70x Lower) &amp; Dual-Mode /think Length Cut (-64.8%)</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 760 164" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generated Text Pieces (Thousands) &amp; Early-Stop Loss Comparison">
+<rect x="0" y="0" width="760" height="164" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Generated Text Pieces (Thousands) &amp; Early-Stop Loss Comparison</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab03_wsd_vs_cosine_schedule &amp; lab04_hybrid_thinking_budget</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Always-/think (93.6% acc)</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="368.2" height="24" rx="4" fill="#8f7d69"/>
+<text x="596.2" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">400,000 pieces  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Routed /think+/no_think (93.6%)</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="129.8" height="24" rx="4" fill="#9b4019"/>
+<text x="357.8" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">141,000 pieces (-64.8%)  [2]</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Keeping Both Training Horizons and Test-Time Compute Flexible:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill">1</span><span><strong>WSD Branching (1.70x):</strong> Holding a stable plateau lets any stop point cool down to 0.0318 loss.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>64.8% Fewer Pieces:</strong> Difficulty routing keeps 93.6% accuracy while dropping pieces from 400k to 141k.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-3">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>3. On-Chip Tiling and Sparse Routing Cut Memory Traffic 64.7x and Lift Capacity 28.56x <span class="limit-badge">waiting_or_movement</span></span></h2>
+      <p>An H100 performs <code>989</code> trillion ops/s against <code>3.35 TB/s</code> of main memory bandwidth—a balance point of <code>295.2</code> ops/byte (<code>lab06_roofline_and_flash_tiling</code>). Naive attention at <code>N = 8192</code> stalls at <code>63.0</code> ops/byte because it writes <code>520.0 MB</code> of intermediate tables to main memory. Tiling into fast on-chip memory cuts off-chip traffic <code>64.7x</code> (to <code>8.0 MB</code>) and reaches <code>4,080.1</code> ops/byte.</p>
+      <p>At <code>N = 65536</code>, a 3:1 gated-hybrid attention layout cuts per-step state traffic <code>3.99x</code> (<code>1,024.0 -> 256.8 MB</code>), while 256-routed / 8-active + 1-shared expert routing activates only <code>3.5%</code> of expert weights per piece—delivering <code>28.56x</code> capacity per active math op (<code>lab05_attention_and_moe_flops</code>).</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">64.7x</div><div class="metric-label">Flash tiling traffic cut (520-&gt;8 MB)</div></div>
+        <div class="metric-card teal"><div class="metric-val">4,080 op/B</div><div class="metric-label">Tiled attention density (vs 63.0)</div></div>
+        <div class="metric-card"><div class="metric-val">3.99x</div><div class="metric-label">3:1 hybrid state cut (1024-&gt;257 MB)</div></div>
+        <div class="metric-card teal"><div class="metric-val">28.56x</div><div class="metric-label">MoE capacity per active math op</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">2.5D On-Chip Tiling · lab05 &amp; lab06</span>
+          <p class="visual-title">Off-Chip Attention Bottleneck (520 MB) vs. On-Chip Tiling (8 MB, 4080.1 op/B)</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Attention Memory Traffic &amp; Arithmetic Density (N = 8192)">
+<rect x="0" y="0" width="620" height="270" fill="#fbf8f2"/>
+<text x="310" y="22" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Attention Memory Traffic &amp; Arithmetic Density (N = 8192)</text>
+<rect x="16" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#dccfba" stroke-width="1.2"/>
+<text x="153" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#54493f">Naive Off-Chip (63.0 op/B)</text>
+<rect x="330" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#9b4019" stroke-width="1.4"/>
+<text x="467" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">On-Chip Tiled (4080.1 op/B)</text>
+<path d="M 296 141 L 322 141" stroke="#211a16" stroke-width="2.2"/>
+<polygon points="326,141 318,136 318,146" fill="#211a16"/>
+<g><polygon points="61,96 153,120 153,135 61,111" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,120 245,96 245,111 153,135" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,72 245,96 153,120 61,96" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">520.0 MB Traffic</text><text x="153" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Writes N x N scores</text></g>
+<g><polygon points="61,158 153,182 153,197 61,173" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,182 245,158 245,173 153,197" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,134 245,158 153,182 61,158" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">Wire-Bound</text><text x="153" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Below 295.2 ridge</text></g>
+<g><polygon points="375,96 467,120 467,135 375,111" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,120 559,96 559,111 467,135" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,72 559,96 467,120 375,96" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">8.0 MB Traffic</text><text x="467" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">64.7x less movement</text></g>
+<g><polygon points="375,158 467,182 467,197 375,173" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,182 559,158 559,173 467,197" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,134 559,158 467,182 375,158" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Math-Bound</text><text x="467" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Stays in fast SRAM</text></g>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Why Recomputation Inside Fast SRAM Beats Main-Memory Writes:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>64.7x Less Traffic:</strong> Tiling shrinks off-chip movement from 520.0 MB to 8.0 MB at N=8192.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>28.56x Capacity/FLOP:</strong> Fine-grained 256-choose-8+1 experts activate only 3.5% of weights per token.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+    <section id="sec-4">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9b4019" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8" stroke="#3a2e26"/></svg><span>4. 8-Way State Sharding and Grouped-KV Speculation Break Capacity and Decode Walls <span class="limit-badge">boundary_constraint</span></span></h2>
+      <p>Mixed-precision AdamW needs ~16 bytes per parameter. A 14B model requires <code>224.0 GB/GPU</code> under replicated DDP (overflowing an 80 GB H100), whereas 8-way FSDP shards weights, gradients, and optimizer states <code>8x</code> to <code>28.0 GB/GPU</code> with a <code>1.0x</code> collective traffic ratio (<code>lab07_fsdp_vs_ddp_memory</code>).</p>
+      <p>During serving (<code>lab08_inference_kv_speculative</code>), single-request generation drops to <code>~1</code> op/byte (vs. <code>2,048</code> op/byte at <code>S=2048</code> prompt read). Grouped-Query Attention shrinks saved KV caches <code>8.0x</code> so batching (<code>B=256</code>) reaches <code>256</code> op/byte, and 4-step draft-and-verify decoding (<code>alpha = 0.75</code>) yields <code>3.05</code> exact pieces per target weight read.</p>
+      <div class="metric-row">
+        <div class="metric-card teal"><div class="metric-val">28.0 GB</div><div class="metric-label">8-way FSDP RAM/GPU (vs 224.0 GB)</div></div>
+        <div class="metric-card teal"><div class="metric-val">8.0x</div><div class="metric-label">GQA saved key-value cache cut</div></div>
+        <div class="metric-card"><div class="metric-val">256 op/B</div><div class="metric-label">Batched decode density (B=256)</div></div>
+        <div class="metric-card teal"><div class="metric-val">3.05 / read</div><div class="metric-label">4-step draft-and-verify yield</div></div>
+      </div>
+      <figure class="visual-block">
+        <div class="visual-header">
+          <span class="visual-tag">Inline Bar Comparison · lab07 &amp; lab08</span>
+          <p class="visual-title">14B Static Memory per GPU: Replicated DDP (224 GB OOM) vs. 8-Way FSDP (28 GB)</p>
+        </div>
+        <div class="visual-media">
+<svg viewBox="0 0 760 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Static Training State per GPU for 14B Model (GB)">
+<rect x="0" y="0" width="760" height="206" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Static Training State per GPU for 14B Model (GB)</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab07_fsdp_vs_ddp_memory (80 GB H100 capacity boundary)</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">8-Way FSDP Sharded</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="46.3" height="24" rx="4" fill="#9b4019"/>
+<text x="274.3" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">28.0 GB (Fits 80GB)  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">H100 Memory Ceiling</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="132.2" height="24" rx="4" fill="#8f7d69"/>
+<text x="360.2" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">80.0 GB Limit</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Replicated DDP</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="370.3" height="24" rx="4" fill="#8f7d69"/>
+<text x="598.3" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">224.0 GB (OOM Crash)  [2]</text>
+</svg>
+        </div>
+        <figcaption class="callout-panel">
+          <div class="callout-lead">Matching Sharding and Serving Compression to Hardware Limits:</div>
+          <ol class="callout-list">
+            <li><span class="num-pill teal">1</span><span><strong>8x Memory Reduction (28 GB):</strong> FSDP fits a 14B AdamW state cleanly inside 80 GB GPUs at 1.0x collective traffic.</span></li>
+            <li><span class="num-pill teal">2</span><span><strong>3.05 Pieces / Weight Read:</strong> GQA (8x smaller cache) + 4-step draft verification break the 1 op/B decode wall.</span></li>
+          </ol>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="sec-matrix">
+      <h2 class="with-ico"><svg class="sd-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3a2e26" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16" stroke="#9b4019"/></svg><span>Eight Deterministic Experiments Across the CS336 Stack</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Experiment</th><th>Mechanism</th><th>Fundamental Limit</th><th>Verified Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>lab01_ablation_signal_to_noise</code></td><td>Continuous Log-Loss</td><td><code>sample_support</code></td><td><code>z=7.45</code> vs. <code>0.721</code> quiz (<code>10.34x</code> SNR at <code>N=500</code>)</td></tr>
+            <tr><td><code>lab02_data_mixture_annealing</code></td><td>Late-Stage Annealing</td><td><code>sample_support</code></td><td><code>37.5%</code> error drop (<code>0.8500 -> 0.5315</code>) at equal 15% clean budget</td></tr>
+            <tr><td><code>lab03_wsd_vs_cosine_schedule</code></td><td>WSD Plateau &amp; Cool</td><td><code>feedback_or_delay</code></td><td><code>1.70x</code> lower early-stop loss (<code>0.0318</code> vs. <code>0.0540</code>)</td></tr>
+            <tr><td><code>lab04_hybrid_thinking_budget</code></td><td>Dual-Mode Routing</td><td><code>incentive_or_proxy_gap</code></td><td><code>93.6%</code> accuracy with <code>64.8%</code> fewer pieces (<code>400k -> 141k</code>)</td></tr>
+            <tr><td><code>lab05_attention_and_moe_flops</code></td><td>Hybrid Attn &amp; MoE</td><td><code>waiting_or_movement</code></td><td><code>3.99x</code> less state traffic; <code>28.56x</code> capacity per active op</td></tr>
+            <tr><td><code>lab06_roofline_and_flash_tiling</code></td><td>On-Chip Flash Tiling</td><td><code>waiting_or_movement</code></td><td><code>64.7x</code> less off-chip traffic (<code>4080.1</code> vs. <code>63.0</code> op/B)</td></tr>
+            <tr><td><code>lab07_fsdp_vs_ddp_memory</code></td><td>8-Way FSDP Sharding</td><td><code>boundary_constraint</code></td><td><code>8x</code> less static RAM (<code>28.0</code> vs. <code>224.0</code> GB/GPU)</td></tr>
+            <tr><td><code>lab08_inference_kv_speculative</code></td><td>GQA &amp; Speculative</td><td><code>waiting_or_movement</code></td><td><code>8.0x</code> smaller cache; <code>3.05</code> pieces per target weight read</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="causal-note">
+        <strong>Observable Falsification Boundaries:</strong>
+        <ul style="margin:0.4rem 0 0 1.2rem;padding:0;">
+        <li>If naive off-chip attention matched tiled attention at N=8192 or B=1 decode saturated H100 math units, the movement model would be falsified.</li>
+        <li>If replicated DDP fit a 14B AdamW state inside 80 GB per GPU without sharding, the capacity boundary would be falsified.</li>
+        <li>If chance-level quizzes beat continuous log-loss at N=500 or static mixing beat late annealing, the sample-support model would be falsified.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>
+      <span>Stanford CS336 · Language Modeling From Scratch · Grounded in <code>docs/WHITEPAPER.md</code></span>
+      <span>Provenance: <code>draft_awaiting_meaning_review</code> (<code>claims_allowed: false</code>)</span>
+    </footer>
+  </main>
+</body>
+</html>

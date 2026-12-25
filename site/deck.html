@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hardware Limits and Signal Discipline in LM Engineering — CS336 Deck</title>
+<style>
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'Inter Tight';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-style: normal;
+    font-weight: 500 600;
+    font-display: swap;
+    src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+  }
+  :root {
+    --bg: #f4ede1;
+    --surface: #fbf8f2;
+    --surface-alt: #ece4d5;
+    --line: #dccfba;
+    --ink: #211a16;
+    --muted: #54493f;
+    --line-strong: #8f7d69;
+    --espresso: #3a2e26;
+    --umber: #3a2e26;
+    --sand: #e3b98f;
+    --accent: #9b4019;
+    --rust: #9b4019;
+    --copper: #9b4019;
+    --teal: #8f7d69;
+    --accent-soft: rgba(155, 64, 25, 0.10);
+    --teal-soft: rgba(143, 125, 105, 0.10);
+    --umber-soft: rgba(58, 46, 38, 0.08);
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Inter Tight', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  h1 em, h2 em, h3 em { font-style: italic; color: #9b4019; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font-body); height: 100%;
+  }
+  .deck-chrome {
+    position: fixed; top: 0; left: 0; right: 0; height: 52px;
+    background: var(--surface-alt); border-bottom: 1.5px solid var(--line-strong);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; z-index: 40; gap: 12px;
+  }
+  .chrome-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .chrome-brand { font: 700 0.95rem/1.1 var(--font-display); color: var(--espresso); white-space: nowrap; }
+  .chrome-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chrome-links a {
+    font: 600 12px/1 var(--font-body); color: var(--muted); text-decoration: none;
+    padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface);
+  }
+  .chrome-links a:hover { color: var(--accent); border-color: var(--accent); }
+  .chrome-controls { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--espresso);
+    font: 600 12px/1 var(--font-body); padding: 7px 11px; border-radius: 7px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--espresso); color: var(--bg); border-color: var(--espresso); }
+  .slide-counter {
+    font: 600 12px/1 var(--font-mono); color: var(--espresso);
+    padding: 0 6px; min-width: 68px; text-align: center;
+  }
+  .progress-track { position: fixed; top: 52px; left: 0; right: 0; height: 3px; background: var(--line); z-index: 40; }
+  .progress-fill { height: 100%; background: var(--accent); width: 10%; transition: width 180ms ease; }
+  .stage {
+    padding: 68px 24px 24px; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .slide {
+    display: none; width: 100%; max-width: 1200px; min-height: 620px;
+    background: var(--surface); border: 1.5px solid var(--line-strong);
+    border-top: 5px solid var(--accent); border-radius: 12px;
+    padding: 28px 34px 24px; box-shadow: 0 10px 30px rgba(33, 26, 22, 0.06);
+    flex-direction: column; justify-content: space-between; gap: 16px;
+  }
+  .slide.active { display: flex; }
+  .slide-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 12px;
+  }
+  .eyebrow {
+    font: 700 11px/1.2 var(--font-mono); text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--copper); margin: 0 0 5px;
+  }
+  .slide h1, .slide h2 { margin: 0; font-family: var(--font-display); color: var(--espresso); line-height: 1.18; }
+  .slide h1 { font-size: clamp(1.7rem, 2.7vw, 2.3rem); }
+  .slide h2 { font-size: clamp(1.3rem, 2.0vw, 1.7rem); }
+  .dek { margin: 6px 0 0; color: var(--muted); font-size: 0.96rem; line-height: 1.45; max-width: 78ch; }
+  .limit-pill {
+    font: 700 11px/1 var(--font-mono); text-transform: uppercase; padding: 6px 10px;
+    border-radius: 999px; border: 1.5px solid var(--teal);
+    background: var(--teal-soft); color: var(--muted); white-space: nowrap;
+  }
+  .limit-pill--copper { border-color: var(--copper); background: var(--accent-soft); color: var(--copper); }
+  .limit-pill--umber { border-color: var(--umber); background: var(--umber-soft); color: var(--umber); }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 20px; align-items: start; flex: 1; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; flex: 1; }
+  .card { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 14px 16px; }
+  .card--accent { border-left: 4px solid var(--accent); }
+  .card--teal { border-left: 4px solid var(--teal); }
+  .card--umber { border-left: 4px solid var(--umber); }
+  .card h3 { margin: 0 0 6px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .card p, .card li { margin: 0; font-size: 0.88rem; line-height: 1.48; color: var(--ink); }
+  .card ul { margin: 6px 0 0; padding-left: 18px; }
+  .card li + li { margin-top: 5px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .kpi { background: var(--surface-alt); border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { display: block; font: 600 10.5px/1.2 var(--font-mono); text-transform: uppercase; color: var(--muted); }
+  .kpi strong { display: block; margin-top: 4px; font: 700 1.15rem/1.15 var(--font-mono); color: var(--espresso); }
+  .kpi strong.teal { color: var(--muted); }
+  .kpi strong.copper { color: var(--copper); }
+  .visual-box {
+    background: var(--surface-alt); border: 1.5px solid var(--line-strong);
+    border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .visual-box svg {
+    width: 100%; height: auto; display: block; background: #fbf8f2;
+    border: 1px solid var(--line); border-radius: 6px;
+  }
+  .callout-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .callout-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 0.82rem; line-height: 1.4; color: var(--ink); }
+  .cnum {
+    flex: 0 0 20px; height: 20px; border-radius: 999px; background: var(--espresso);
+    color: var(--bg); font: 700 11px/20px var(--font-mono); text-align: center;
+  }
+  .cnum--teal { background: var(--teal); }
+  .cnum--copper { background: var(--accent); }
+  .xr-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .xr-card { background: var(--bg); border: 1px solid var(--line-strong); border-top: 3.5px solid var(--teal); border-radius: 8px; padding: 12px 14px; }
+  .xr-card.copper { border-top-color: var(--accent); }
+  .xr-card.umber { border-top-color: var(--umber); }
+  .xr-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .xr-top code { font: 700 11.5px/1.2 var(--font-mono); color: var(--espresso); background: var(--surface-alt); padding: 3px 6px; border-radius: 4px; }
+  .xr-count { font: 700 12px/1 var(--font-mono); color: var(--copper); }
+  .xr-bar { height: 6px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 8px; }
+  .xr-bar > span { display: block; height: 100%; background: var(--accent); }
+  .slide-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--line); padding-top: 10px;
+    font: 500 11.5px/1.2 var(--font-mono); color: var(--muted);
+  }
+  .overview-overlay {
+    display: none; position: fixed; inset: 55px 0 0 0;
+    background: rgba(244, 237, 225, 0.97); z-index: 35; padding: 24px; overflow-y: auto;
+  }
+  .overview-overlay.open { display: block; }
+  .overview-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .ov-card {
+    background: var(--surface); border: 1.5px solid var(--line-strong); border-radius: 9px;
+    padding: 12px 14px; cursor: pointer; text-align: left;
+  }
+  .ov-card:hover, .ov-card.current { border-color: var(--accent); box-shadow: 0 4px 12px rgba(155, 64, 25, 0.14); }
+  .ov-card small { font: 700 10.5px/1 var(--font-mono); color: var(--copper); text-transform: uppercase; }
+  .ov-card h4 { margin: 5px 0 4px; font: 700 0.95rem/1.25 var(--font-display); color: var(--espresso); }
+  .ov-card p { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .notes-drawer {
+    display: none; position: fixed; left: 20px; right: 20px; bottom: 14px;
+    max-width: 1200px; margin: 0 auto; background: var(--espresso); color: var(--bg);
+    border-radius: 10px; padding: 14px 18px; z-index: 45; box-shadow: 0 10px 30px rgba(33,26,22,0.28);
+  }
+  .notes-drawer.open { display: block; }
+  .notes-drawer header {
+    display: flex; justify-content: space-between; align-items: center;
+    font: 700 11px/1 var(--font-mono); text-transform: uppercase; color: #f4ede1; margin-bottom: 6px;
+  }
+  .notes-drawer p { margin: 0; font-size: 0.9rem; line-height: 1.5; }
+  @media (max-width: 900px) {
+    .grid-2, .grid-2-eq, .xr-grid { grid-template-columns: 1fr; }
+    .slide { padding: 18px; min-height: auto; }
+  }
+  @media print {
+    @page { size: landscape; margin: 0.4in; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { background: #fbf8f2; height: auto; }
+    .deck-chrome, .progress-track, .overview-overlay, .notes-drawer { display: none !important; }
+    .stage { padding: 0; display: block; min-height: 0; }
+    .slide {
+      display: flex !important; box-shadow: none; border: 1.5px solid #8f7d69;
+      min-height: 6.7in; max-width: none; margin: 0;
+      break-inside: avoid; page-break-inside: avoid; page-break-after: always; break-after: page;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+  .sd-ico { flex-shrink: 0; vertical-align: middle; }
+  h2.with-ico, h3.with-ico { display: inline-flex; align-items: center; gap: 9px; }
+</style>
+</head>
+<body>
+<header class="deck-chrome">
+  <div class="chrome-left">
+    <span class="chrome-brand">Stanford CS336 · Executive Deck</span>
+    <nav class="chrome-links" aria-label="Course pages">
+      <a href="index.html">Portal</a>
+      <a href="learn.html">Study Cards</a>
+      <a href="whitepaper.html">Whitepaper</a>
+    </nav>
+  </div>
+  <div class="chrome-controls">
+    <button type="button" class="btn" id="btn-prev" title="Previous (ArrowLeft)">&larr; Prev</button>
+    <span class="slide-counter" id="slide-counter">1 / 5</span>
+    <button type="button" class="btn" id="btn-next" title="Next (ArrowRight / Space)">Next &rarr;</button>
+    <button type="button" class="btn" id="btn-grid" title="All Frames Grid (G)">Grid (G)</button>
+    <button type="button" class="btn" id="btn-notes" title="Speaker Notes (N)">Notes (N)</button>
+    <button type="button" class="btn" onclick="window.print()" title="Export 1 frame per page">Print / Save PDF</button>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+<main class="stage" id="deck-stage">
+  <section class="slide active" data-title="Data Movement, Signal Quality, and State Sharding" data-notes="Open with the 4 fundamental limits across the 8 CS336 labs.">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Core Thesis · Stanford CS336</p>
+        <h1>Hardware Limits and Signal Discipline Govern <em>Every Stage of LM Engineering</em></h1>
+        <p class="dek">Why teams waste GPU-hours on raw math counts and noisy quizzes instead of memory movement, capacity boundaries, and low-variance sensors.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">8 Mechanisms · 8 Labs</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Where Real LM Speed and Quality Come From</h3>
+          <ul>
+            <li><strong>Signal &amp; Schedule (<code>lab01</code>–<code>lab04</code>):</strong> Log-loss gives <strong>10.34x</strong> SNR; late annealing cuts error <strong>37.5%</strong>; WSD cuts early-stop loss <strong>1.70x</strong>; routing cuts pieces <strong>64.8%</strong>.</li>
+            <li><strong>On-Chip &amp; Sparse Math (<code>lab05</code>–<code>lab06</code>):</strong> Flash tiling cuts traffic <strong>64.7x</strong>; 256-choose-8+1 MoE gives <strong>28.56x</strong> capacity/op.</li>
+            <li><strong>Sharding &amp; Serving (<code>lab07</code>–<code>lab08</code>):</strong> 8-way FSDP fits 14B in <strong>28.0 GB/GPU</strong>; GQA + 4-step draft yields <strong>3.05</strong> pieces/read.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Log-Loss SNR</span><strong class="teal">10.34x</strong></div>
+          <div class="kpi"><span>Flash Tiling</span><strong class="copper">64.7x less I/O</strong></div>
+          <div class="kpi"><span>8-Way FSDP</span><strong class="teal">28.0 GB/GPU</strong></div>
+          <div class="kpi"><span>Speculative</span><strong class="teal">3.05 / read</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 540 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Four Hardware &amp; Signal Limits in Language Model Engineering">
+<rect x="0" y="0" width="540" height="285" fill="#fbf8f2"/>
+<text x="270" y="24" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Four Hardware &amp; Signal Limits in Language Model Engineering</text>
+<g><polygon points="100,66 230,100 230,118 100,84" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,100 360,66 360,84 230,118" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,32 360,66 230,100 100,66" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="230" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Sensors &amp; Annealing</text><text x="230" y="77" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">10.34x SNR; -37.5% late-anneal loss</text></g>
+<line x1="362" y1="66" x2="383" y2="66" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="66" r="10" fill="#9b4019"/>
+<text x="395" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">1</text>
+<g><polygon points="100,111 230,145 230,163 100,129" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="230,145 360,111 360,129 230,163" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="230,77 360,111 230,145 100,111" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="230" y="109" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">WSD &amp; /think Routing</text><text x="230" y="122" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">1.70x early-stop; -64.8% length</text></g>
+<line x1="362" y1="111" x2="383" y2="111" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="111" r="10" fill="#3a2e26"/>
+<text x="395" y="115" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">2</text>
+<g><polygon points="100,156 230,190 230,208 100,174" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,190 360,156 360,174 230,208" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,122 360,156 230,190 100,156" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="230" y="154" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Tiling &amp; Sparse MoE</text><text x="230" y="167" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">64.7x less traffic; 28.56x cap/op</text></g>
+<line x1="362" y1="156" x2="383" y2="156" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="156" r="10" fill="#9b4019"/>
+<text x="395" y="160" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">3</text>
+<g><polygon points="100,201 230,235 230,253 100,219" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,235 360,201 360,219 230,253" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="230,167 360,201 230,235 100,201" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="230" y="199" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">FSDP &amp; GQA+Spec</text><text x="230" y="212" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">28 GB/GPU (8x); 3.05 pieces/read</text></g>
+<line x1="362" y1="201" x2="383" y2="201" stroke="#8f7d69" stroke-width="1.2" stroke-dasharray="3,2"/>
+<circle cx="395" cy="201" r="10" fill="#9b4019"/>
+<text x="395" y="205" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#fbf8f2">4</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>Smooth sensors and late-stage annealing extract signal from fixed data budgets.</span></li>
+          <li><span class="cnum cnum--copper">2</span><span>On-chip tiling and sparse MoE match math density to H100 memory wires.</span></li>
+          <li><span class="cnum cnum--teal">3</span><span>FSDP sharding and GQA+speculation break single-GPU RAM and decode walls.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS336 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>1 / 5 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="Continuous Loss Sensors Beat Noisy Quizzes 10.34x; Late Annealing Cuts Error 37.5%" data-notes="Why Smooth Sensors and Late Concentration Matter at Fixed Compute:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Stage 01 · sample_support</p>
+        <h2>Continuous Loss Sensors Beat Noisy Quizzes 10.34x; Late Annealing Cuts Error 37.5%</h2>
+        <p class="dek">At small proxy scale (N = 500 items), hard multiple-choice quizzes sit near random guessing, hiding a real 2% gain at z = 0.721 (statistically invisible). Continuous paired held-out log-loss detects the exact same gain at z = 7.45—a 10.34x signal-to-noise advantage (lab01_ablation_signal_to_noise).</p>
+      </div>
+      <span class="limit-pill">sample_support</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Engineering Rule</h3>
+          <ul>
+            <li>At small proxy scale (<code>N = 500</code> items), hard multiple-choice quizzes sit near random guessing, hiding a real <code>2%</code> gain at <code>z = 0.721</code> (statistically invisible). Continuous paired held-out log-loss detects the exact same gain at <code>z = 7.45</code>—a <code>10.34x</code> signal-to-noise advantage (<code>lab01_ablation_signal_to_noise</code>).</li>
+            <li>Using the exact same <code>15.0%</code> budget of scarce high-signal math and code text pieces, saving them for the final <code>15%</code> learning-rate decay phase cuts final clean-domain error by <code>37.5%</code> (from <code>0.8500</code> to <code>0.5315</code>) compared to static uniform mixing (<code>lab02_data_mixture_annealing</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Continuous log-loss signal (vs 0.721)</span><strong class="teal">z = 7.45</strong></div>
+          <div class="kpi"><span>Signal-to-noise advantage</span><strong class="teal">10.34x</strong></div>
+          <div class="kpi"><span>Late-anneal error (vs 0.8500)</span><strong class="teal">0.5315</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 760 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Signal Power (z-Score) &amp; Clean-Domain Error Reduction">
+<rect x="0" y="0" width="760" height="248" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Signal Power (z-Score) &amp; Clean-Domain Error Reduction</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab01_ablation_signal_to_noise &amp; lab02_data_mixture_annealing</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Chance Quiz (2% gain, N=500)</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="30.7" height="24" rx="4" fill="#8f7d69"/>
+<text x="258.7" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">z = 0.721 (Invisible)  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Paired Log-Loss (2% gain)</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="317.6" height="24" rx="4" fill="#9b4019"/>
+<text x="545.6" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">z = 7.45 (10.34x SNR)  [2]</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Static 15% Mix Error (x10)</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="362.4" height="24" rx="4" fill="#8f7d69"/>
+<text x="590.4" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">0.8500 error</text>
+<text x="208" y="200" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Late-Decay Annealing (x10)</text>
+<rect x="220" y="184" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="184" width="226.6" height="24" rx="4" fill="#9b4019"/>
+<text x="454.6" y="200" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">0.5315 (-37.5% error)  [3]</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>10.34x Stronger Signal: Continuous held-out log-loss detects 2% improvements at N=500 without quiz noise.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>37.5% Lower Error: Concentrating scarce clean corpora in the final 15% decay beats uniform mixing.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS336 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>2 / 5 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="Flexible WSD Plateaus and Difficulty Routing Cut Waste Without Losing Accuracy" data-notes="Keeping Both Training Horizons and Test-Time Compute Flexible:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Stage 02 · feedback_or_delay</p>
+        <h2>Flexible WSD Plateaus and Difficulty Routing Cut Waste Without Losing Accuracy</h2>
+        <p class="dek">Classic cosine schedules lock in total step count T before step 1. When a run stops early at step 50 against a T = 100 cosine schedule, weights remain under-cooled (loss 0.0540), whereas Warmup-Stable-Decay (WSD) branches into a 15-step cool-down and cuts loss 1.70x to 0.0318 (lab03_wsd_vs_cosine_schedule).</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">feedback_or_delay</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Engineering Rule</h3>
+          <ul>
+            <li>Classic cosine schedules lock in total step count <code>T</code> before step 1. When a run stops early at step 50 against a <code>T = 100</code> cosine schedule, weights remain under-cooled (loss <code>0.0540</code>), whereas Warmup-Stable-Decay (WSD) branches into a 15-step cool-down and cuts loss <code>1.70x</code> to <code>0.0318</code> (<code>lab03_wsd_vs_cosine_schedule</code>).</li>
+            <li>At test time on a 70/30 simple-to-hard workload, routing simple queries to <code>/no_think</code> and hard queries to <code>/think</code> matches always-<code>/think</code> accuracy (<code>93.6%</code> vs. <code>80.7%</code> direct-only) while cutting generated text pieces by <code>64.8%</code> (<code>400,000 -> 141,000</code> in <code>lab04_hybrid_thinking_budget</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>WSD early-stop loss (vs 0.0540)</span><strong class="teal">0.0318</strong></div>
+          <div class="kpi"><span>Early-stop loss improvement</span><strong class="copper">1.70x</strong></div>
+          <div class="kpi"><span>Dual-mode routed accuracy</span><strong class="teal">93.6%</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 760 164" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generated Text Pieces (Thousands) &amp; Early-Stop Loss Comparison">
+<rect x="0" y="0" width="760" height="164" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Generated Text Pieces (Thousands) &amp; Early-Stop Loss Comparison</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab03_wsd_vs_cosine_schedule &amp; lab04_hybrid_thinking_budget</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Always-/think (93.6% acc)</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="368.2" height="24" rx="4" fill="#8f7d69"/>
+<text x="596.2" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">400,000 pieces  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Routed /think+/no_think (93.6%)</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="129.8" height="24" rx="4" fill="#9b4019"/>
+<text x="357.8" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">141,000 pieces (-64.8%)  [2]</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--copper">1</span><span>WSD Branching (1.70x): Holding a stable plateau lets any stop point cool down to 0.0318 loss.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>64.8% Fewer Pieces: Difficulty routing keeps 93.6% accuracy while dropping pieces from 400k to 141k.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS336 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>3 / 5 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="On-Chip Tiling and Sparse Routing Cut Memory Traffic 64.7x and Lift Capacity 28.56x" data-notes="Why Recomputation Inside Fast SRAM Beats Main-Memory Writes:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Stage 03 · waiting_or_movement</p>
+        <h2>On-Chip Tiling and Sparse Routing Cut Memory Traffic 64.7x and Lift Capacity 28.56x</h2>
+        <p class="dek">An H100 performs 989 trillion ops/s against 3.35 TB/s of main memory bandwidth—a balance point of 295.2 ops/byte (lab06_roofline_and_flash_tiling). Naive attention at N = 8192 stalls at 63.0 ops/byte because it writes 520.0 MB of intermediate tables to main memory. Tiling into fast on-chip memory cuts off-chip traffic 64.7x (to 8.0 MB) and reaches 4,080.1 ops/byte.</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">waiting_or_movement</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Engineering Rule</h3>
+          <ul>
+            <li>An H100 performs <code>989</code> trillion ops/s against <code>3.35 TB/s</code> of main memory bandwidth—a balance point of <code>295.2</code> ops/byte (<code>lab06_roofline_and_flash_tiling</code>). Naive attention at <code>N = 8192</code> stalls at <code>63.0</code> ops/byte because it writes <code>520.0 MB</code> of intermediate tables to main memory. Tiling into fast on-chip memory cuts off-chip traffic <code>64.7x</code> (to <code>8.0 MB</code>) and reaches <code>4,080.1</code> ops/byte.</li>
+            <li>At <code>N = 65536</code>, a 3:1 gated-hybrid attention layout cuts per-step state traffic <code>3.99x</code> (<code>1,024.0 -> 256.8 MB</code>), while 256-routed / 8-active + 1-shared expert routing activates only <code>3.5%</code> of expert weights per piece—delivering <code>28.56x</code> capacity per active math op (<code>lab05_attention_and_moe_flops</code>).</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>Flash tiling traffic cut (520-&gt;8 MB)</span><strong class="teal">64.7x</strong></div>
+          <div class="kpi"><span>Tiled attention density (vs 63.0)</span><strong class="teal">4,080 op/B</strong></div>
+          <div class="kpi"><span>3:1 hybrid state cut (1024-&gt;257 MB)</span><strong class="copper">3.99x</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 620 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Attention Memory Traffic &amp; Arithmetic Density (N = 8192)">
+<rect x="0" y="0" width="620" height="270" fill="#fbf8f2"/>
+<text x="310" y="22" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="13.5" font-weight="700" fill="#3a2e26">Attention Memory Traffic &amp; Arithmetic Density (N = 8192)</text>
+<rect x="16" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#dccfba" stroke-width="1.2"/>
+<text x="153" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#54493f">Naive Off-Chip (63.0 op/B)</text>
+<rect x="330" y="34" width="274" height="222" rx="8" fill="#f4ede1" stroke="#9b4019" stroke-width="1.4"/>
+<text x="467" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">On-Chip Tiled (4080.1 op/B)</text>
+<path d="M 296 141 L 322 141" stroke="#211a16" stroke-width="2.2"/>
+<polygon points="326,141 318,136 318,146" fill="#211a16"/>
+<g><polygon points="61,96 153,120 153,135 61,111" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,120 245,96 245,111 153,135" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,72 245,96 153,120 61,96" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">520.0 MB Traffic</text><text x="153" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Writes N x N scores</text></g>
+<g><polygon points="61,158 153,182 153,197 61,173" fill="#ebe3d6" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,182 245,158 245,173 153,197" fill="#ddd3c4" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><polygon points="153,134 245,158 153,182 61,158" fill="#fbf8f2" stroke="#211a16" stroke-width="1.4" stroke-linejoin="round"/><text x="153" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#211a16">Wire-Bound</text><text x="153" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Below 295.2 ridge</text></g>
+<g><polygon points="375,96 467,120 467,135 375,111" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,120 559,96 559,111 467,135" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,72 559,96 467,120 375,96" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">8.0 MB Traffic</text><text x="467" y="107" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">64.7x less movement</text></g>
+<g><polygon points="375,158 467,182 467,197 375,173" fill="#e3b98f" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,182 559,158 559,173 467,197" fill="#d4a375" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><polygon points="467,134 559,158 467,182 375,158" fill="#f4ede1" stroke="#9b4019" stroke-width="1.8" stroke-linejoin="round"/><text x="467" y="156" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#9b4019">Math-Bound</text><text x="467" y="169" text-anchor="middle" font-family="Inter Tight, sans-serif" font-size="9" fill="#54493f">Stays in fast SRAM</text></g>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>64.7x Less Traffic: Tiling shrinks off-chip movement from 520.0 MB to 8.0 MB at N=8192.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>28.56x Capacity/FLOP: Fine-grained 256-choose-8+1 experts activate only 3.5% of weights per token.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS336 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>4 / 5 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+  <section class="slide" data-title="8-Way State Sharding and Grouped-KV Speculation Break Capacity and Decode Walls" data-notes="Matching Sharding and Serving Compression to Hardware Limits:">
+    <div class="slide-head">
+      <div>
+        <p class="eyebrow">Stage 04 · boundary_constraint</p>
+        <h2>8-Way State Sharding and Grouped-KV Speculation Break Capacity and Decode Walls</h2>
+        <p class="dek">Mixed-precision AdamW needs ~16 bytes per parameter. A 14B model requires 224.0 GB/GPU under replicated DDP (overflowing an 80 GB H100), whereas 8-way FSDP shards weights, gradients, and optimizer states 8x to 28.0 GB/GPU with a 1.0x collective traffic ratio (lab07_fsdp_vs_ddp_memory).</p>
+      </div>
+      <span class="limit-pill limit-pill--copper">boundary_constraint</span>
+    </div>
+    <div class="grid-2">
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card card--accent">
+          <h3>Verified Engineering Rule</h3>
+          <ul>
+            <li>Mixed-precision AdamW needs ~16 bytes per parameter. A 14B model requires <code>224.0 GB/GPU</code> under replicated DDP (overflowing an 80 GB H100), whereas 8-way FSDP shards weights, gradients, and optimizer states <code>8x</code> to <code>28.0 GB/GPU</code> with a <code>1.0x</code> collective traffic ratio (<code>lab07_fsdp_vs_ddp_memory</code>).</li>
+            <li>During serving (<code>lab08_inference_kv_speculative</code>), single-request generation drops to <code>~1</code> op/byte (vs. <code>2,048</code> op/byte at <code>S=2048</code> prompt read). Grouped-Query Attention shrinks saved KV caches <code>8.0x</code> so batching (<code>B=256</code>) reaches <code>256</code> op/byte, and 4-step draft-and-verify decoding (<code>alpha = 0.75</code>) yields <code>3.05</code> exact pieces per target weight read.</li>
+          </ul>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><span>8-way FSDP RAM/GPU (vs 224.0 GB)</span><strong class="teal">28.0 GB</strong></div>
+          <div class="kpi"><span>GQA saved key-value cache cut</span><strong class="teal">8.0x</strong></div>
+          <div class="kpi"><span>Batched decode density (B=256)</span><strong class="copper">256 op/B</strong></div>
+        </div>
+      </div>
+      <div class="visual-box">
+<svg viewBox="0 0 760 206" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Static Training State per GPU for 14B Model (GB)">
+<rect x="0" y="0" width="760" height="206" fill="#fbf8f2"/>
+<text x="20" y="26" font-family="Fraunces, Georgia, serif" font-size="14" font-weight="700" fill="#3a2e26">Static Training State per GPU for 14B Model (GB)</text>
+<text x="20" y="42" font-family="JetBrains Mono, monospace" font-size="10" fill="#54493f">Source: lab07_fsdp_vs_ddp_memory (80 GB H100 capacity boundary)</text>
+<text x="208" y="74" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">8-Way FSDP Sharded</text>
+<rect x="220" y="58" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="58" width="46.3" height="24" rx="4" fill="#9b4019"/>
+<text x="274.3" y="74" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#9b4019">28.0 GB (Fits 80GB)  [1]</text>
+<text x="208" y="116" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">H100 Memory Ceiling</text>
+<rect x="220" y="100" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="100" width="132.2" height="24" rx="4" fill="#8f7d69"/>
+<text x="360.2" y="116" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">80.0 GB Limit</text>
+<text x="208" y="158" text-anchor="end" font-family="Inter Tight, sans-serif" font-size="11.5" font-weight="600" fill="#211a16">Replicated DDP</text>
+<rect x="220" y="142" width="405" height="24" rx="4" fill="#ece4d5" stroke="#dccfba" stroke-width="1"/>
+<rect x="220" y="142" width="370.3" height="24" rx="4" fill="#8f7d69"/>
+<text x="598.3" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#8f7d69">224.0 GB (OOM Crash)  [2]</text>
+</svg>
+        <ol class="callout-list">
+          <li><span class="cnum cnum--teal">1</span><span>8x Memory Reduction (28 GB): FSDP fits a 14B AdamW state cleanly inside 80 GB GPUs at 1.0x collective traffic.</span></li>
+          <li><span class="cnum cnum--teal">2</span><span>3.05 Pieces / Weight Read: GQA (8x smaller cache) + 4-step draft verification break the 1 op/B decode wall.</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Stanford CS336 · Executive Deck · draft_awaiting_meaning_review (claims_allowed: false)</span>
+      <span>5 / 5 · → / Space · G Grid · N Notes</span>
+    </div>
+  </section>
+</main>
+
+<div class="overview-overlay" id="overview-overlay" aria-label="All frames grid">
+  <div class="overview-grid" id="overview-grid"></div>
+</div>
+
+<aside class="notes-drawer" id="notes-drawer" aria-label="Speaker notes">
+  <header>
+    <span id="notes-title">Speaker Notes</span>
+    <button type="button" class="btn" id="btn-close-notes" style="padding:4px 8px;">Close (N)</button>
+  </header>
+  <p id="notes-body"></p>
+</aside>
+
+<script>
+(() => {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+  const counterEl = document.getElementById('slide-counter');
+  const fillEl = document.getElementById('progress-fill');
+  const overviewOverlay = document.getElementById('overview-overlay');
+  const overviewGrid = document.getElementById('overview-grid');
+  const notesDrawer = document.getElementById('notes-drawer');
+  const notesTitle = document.getElementById('notes-title');
+  const notesBody = document.getElementById('notes-body');
+  const btnGrid = document.getElementById('btn-grid');
+  const btnNotes = document.getElementById('btn-notes');
+
+  function buildOverview() {
+    overviewGrid.innerHTML = '';
+    slides.forEach((s, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ov-card' + (idx === current ? ' current' : '');
+      const eyebrow = s.querySelector('.eyebrow')?.textContent || `Frame ${idx + 1}`;
+      const title = s.dataset.title || `Frame ${idx + 1}`;
+      const dek = s.querySelector('.dek')?.textContent || '';
+      card.innerHTML = `<small>${String(idx + 1).padStart(2, '0')} · ${eyebrow.split('·')[0]}</small><h4>${title}</h4><p>${dek.slice(0, 95)}${dek.length > 95 ? '…' : ''}</p>`;
+      card.addEventListener('click', () => { goTo(idx); toggleGrid(false); });
+      overviewGrid.appendChild(card);
+    });
+  }
+
+  function goTo(index) {
+    current = Math.max(0, Math.min(total - 1, index));
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counterEl.textContent = `${current + 1} / ${total}`;
+    fillEl.style.width = `${((current + 1) / total) * 100}%`;
+    notesTitle.textContent = `Speaker Notes · ${current + 1} / ${total} (${slides[current].dataset.title || ''})`;
+    notesBody.textContent = slides[current].dataset.notes || '';
+    history.replaceState(null, '', `#slide-${current + 1}`);
+    if (overviewOverlay.classList.contains('open')) buildOverview();
+  }
+
+  function toggleGrid(force) {
+    const open = typeof force === 'boolean' ? force : !overviewOverlay.classList.contains('open');
+    overviewOverlay.classList.toggle('open', open);
+    btnGrid.classList.toggle('active', open);
+    if (open) buildOverview();
+  }
+
+  function toggleNotes(force) {
+    const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open');
+    notesDrawer.classList.toggle('open', open);
+    btnNotes.classList.toggle('active', open);
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  btnGrid.addEventListener('click', () => toggleGrid());
+  btnNotes.addEventListener('click', () => toggleNotes());
+  document.getElementById('btn-close-notes').addEventListener('click', () => toggleNotes(false));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    else if (e.key === 'Home') { goTo(0); }
+    else if (e.key === 'End') { goTo(total - 1); }
+    else if (e.key === 'g' || e.key === 'G') { toggleGrid(); }
+    else if (e.key === 'n' || e.key === 'N') { toggleNotes(); }
+    else if (e.key === 'Escape') { toggleGrid(false); toggleNotes(false); }
+  });
+
+  const hashMatch = window.location.hash.match(/^#slide-(\d+)$/);
+  if (hashMatch) {
+    const idx = parseInt(hashMatch[1], 10) - 1;
+    if (!Number.isNaN(idx)) goTo(idx);
+  } else { goTo(0); }
+})();
+</script>
+</body>
+</html>
