@@ -93,7 +93,7 @@ body {
 }
 .sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.1rem; }
 .sd-card {
-  background: var(--surface, #fffdf9);
+  background: var(--surface, #fbf8f2);
   border: 1px solid var(--rule, rgba(31,26,23,0.14));
   border-radius: 10px;
   padding: 1.15rem 1.25rem;
@@ -117,7 +117,7 @@ body {
 .sd-card h3 { font-family: var(--display, Georgia, serif); margin: 0.2rem 0 0.5rem; font-size: 1.15rem; }
 .sd-card p { margin: 0; font-size: 0.95rem; opacity: 0.88; }
 .sd-box {
-  background: var(--surface, #fffdf9);
+  background: var(--surface, #fbf8f2);
   border: 1px solid var(--rule, rgba(31,26,23,0.14));
   border-radius: 10px;
   padding: 1.25rem 1.4rem;
@@ -135,7 +135,7 @@ body {
 .sd-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
 .sd-table th, .sd-table td { text-align: left; padding: 0.55rem 0.7rem; border-bottom: 1px solid var(--rule, rgba(31,26,23,0.14)); }
 .sd-table th { font-family: var(--sans, system-ui, sans-serif); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
-.sd-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--rule, rgba(31,26,23,0.14)); background: var(--surface, #fffdf9); }
+.sd-svg { width: 100%; height: auto; display: block; border-radius: 10px; border: 1px solid var(--rule, rgba(31,26,23,0.14)); background: var(--surface, #fbf8f2); }
 .sd-footer { background: #231b17; color: #d6c9b8; padding: 2rem 1.5rem; font-family: var(--sans, system-ui, sans-serif); font-size: 0.88rem; }
 .sd-footer a { color: #f7c7a9; }
 [data-theme="dark"] body, body.dark { background: #171311; color: #ece4d8; }
@@ -164,6 +164,29 @@ def page_shell(title: str, meta: dict, body: str) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)} — {esc(meta["short_title"])}</title>
   <link rel="stylesheet" href="kit/tokens.css">
+<style id="s2s-house-kit">
+@font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Fraunces'; font-style: italic; font-weight: 400; font-display: swap; src: url('guide/fonts/fraunces-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/inter-tight-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/inter-tight-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 500 600; font-display: swap; src: url('guide/fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2'); }
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #f4ede1;
+  --surface: #fbf8f2;
+  --sand: #ece4d5;
+  --line: #dccfba;
+  --ink: #211a16;
+  --muted: #54493f;
+  --control: #8f7d69;
+  --espresso: #3a2e26;
+  --peach: #e3b98f;
+  --rust: #9b4019;
+}
+</style>
   <link rel="stylesheet" href="reader.css">
 </head>
 <body>
