@@ -1,33 +1,38 @@
-# Inference Efficiency: KV-Cache Bandwidth, GQA/MLA & Speculative Decoding
+# Batching, KV Compression, and Draft-and-Verify Decoding Lift Memory-Starved Inference
 
-- **Pinned Primary Source:**
-  - `raw-material/sources/lecture_10.py` (*CS336 Lecture 10: Inference*, Percy Liang / Tatsu Hashimoto; 31,289 bytes; SHA-256 `e79acd9115d7...`; sections: *Arithmetic intensity of inference*, *Reduce KV cache size*, *Speculative sampling*, *Continuous batching & PagedAttention*).
-- **Dominant Fundamental Limit:** `waiting_or_movement` (autoregressive decoding generates one token at a time, forcing GPUs to stream the entire weight matrix and KV cache from HBM at arithmetic intensity ~1, far below the H100's 295 FLOP/byte ridge point).
+- **review_status:** `draft_awaiting_meaning_review`
+- **claims_allowed:** `false`
+- **Pinned Primary Source:** `raw-material/sources/lecture_10.py` (*CS336 Lecture 10: Inference*, Percy Liang / Tatsu Hashimoto; 31,289 bytes; SHA-256 `e79acd9115d7...`; sections: *Arithmetic intensity of inference*, *Reduce KV cache size*, *Draft-and-verify sampling*, *Continuous batching & PagedAttention*)
+- **Dominant Fundamental Limit:** `waiting_or_movement` (one-piece-at-a-time generation streams all model weights and the entire key-value cache from off-chip memory at roughly 1 math operation per byte, far below the H100's 295 operations-per-byte balance point)
+
+**Why does generating a single reply text piece by text piece leave 99% of a GPU's math units sitting idle?**
+
+Because during one-piece-at-a-time generation, the GPU must read every weight in the model and every saved past key-value vector from off-chip memory just to produce one new text piece—turning parallel matrix math into slow memory streaming.
 
 ---
 
 ## 1. First-Principles Mechanism (CS336 Lecture 10 Synthesis)
 
-Training processes all $T$ tokens in parallel, turning linear layers into large compute-bound matrix-matrix multiplies. Autoregressive **inference** splits into two starkly different regimes (`lecture_10.py`):
+Training processes all $T$ text pieces in parallel, keeping linear layers compute-bound. One-piece-at-a-time **serving** splits into two opposite regimes (`lecture_10.py`):
 
-1. **Prefill (Compute-Bound) vs. Decode (Memory-Bandwidth-Bound):**
-   During **prefill**, the prompt's $S$ tokens are processed in parallel ($B \times S \times D$); when $B \cdot S > 295$ on an H100, arithmetic intensity exceeds the hardware ridge point (989 TFLOP/s / 3.35 TB/s $\approx 295$) and Tensor Cores run near peak. During **decode** ($T = 1$ token per step), a single-request ($B=1$) matmul becomes a matrix-vector product with arithmetic intensity $\approx 1$ FLOP/byte. Every generated token must stream all model weights *and* the entire **KV cache** ($2 \cdot B \cdot S \cdot L \cdot K \cdot H \cdot \text{bytes}$) from HBM, making latency strictly memory-bandwidth-bound.
-2. **Shrinking the KV Cache (GQA, MQA, MLA) & Dynamic Memory (PagedAttention):**
-   Because KV cache grows linearly with batch size $B$ and context length $S$, it caps maximum batch size—preventing decode from reaching high arithmetic intensity. Grouped-Query Attention (GQA, $K < N$ KV heads), Multi-Query Attention ($K=1$), and Multi-head Latent Attention (MLA, low-rank KV compression) shrink KV bytes per token. Meanwhile, **continuous batching** and **PagedAttention** (vLLM) eliminate padding and fragmentation by storing KV blocks in non-contiguous pages.
-3. **Lossless Acceleration via Speculative Sampling:**
-   Because decode at small batch size is memory-bound, verifying $k$ candidate tokens in parallel costs nearly the same wall-clock time as generating 1 token. Speculative decoding uses a tiny fast draft model to propose $k$ tokens and verifies all $k$ in one parallel forward pass of the target model using modified rejection sampling—preserving the **exact** target output distribution while multiplying tokens accepted per target HBM read.
+1. **Prompt Reading (Compute-Bound) vs. Step-by-Step Generation (Memory-Bandwidth-Bound):**
+   While reading the prompt's $S$ text pieces in parallel ($B \times S \times D$), whenever $B \cdot S > 295$ on an H100, math density exceeds the hardware balance point (989 trillion ops/s divided by 3.35 TB/s $\approx 295$) and matrix math units run near peak. During generation ($T = 1$ text piece per step), a single-request ($B=1$) layer becomes a matrix-vector multiply at roughly 1 operation per byte. Every generated text piece must stream all model weights *and* the entire **KV cache** ($2 \cdot B \cdot S \cdot L \cdot K \cdot H \cdot \text{bytes}$) from off-chip memory, making latency strictly limited by memory bandwidth.
+2. **Shrinking the KV Cache (GQA, MQA, MLA) and Paged Memory:**
+   Because the KV cache grows linearly with batch size $B$ and context length $S$, it fills chip memory and caps batch size—blocking generation from reaching high math density. Grouped-Query Attention (GQA, $K < N$ key-value heads), Multi-Query Attention ($K=1$), and Multi-head Latent Attention (MLA, low-rank KV compression) shrink KV bytes per text piece. Meanwhile, **continuous batching** and **PagedAttention** (vLLM) remove padding waste and fragmentation by storing KV blocks in non-contiguous pages.
+3. **Lossless Speedup via Draft-and-Verify Decoding:**
+   Because small-batch generation is memory-bound, checking $k$ candidate text pieces in parallel takes nearly the same wall-clock time as generating 1 text piece. Draft-and-verify decoding uses a tiny fast draft model to propose $k$ text pieces and checks all $k$ in one parallel forward pass of the target model using modified rejection sampling—preserving the **exact** target output distribution while multiplying accepted text pieces per target weight read.
 
 ---
 
 ## 2. Three-Lens Triangulation
 
-- **Academia Signal:** Roofline accounting proves single-token decode has arithmetic intensity $\approx 1$ (MLP) and $\approx 1$ (attention KV read), so latency is bounded by $\text{bytes}_{\text{weights + KV}} / \text{HBM\_bandwidth}$, while speculative rejection sampling preserves exact target probabilities.
-- **Industrial Lab Signal:** Frontier serving stacks combine GQA/MLA (to fit larger batches in HBM), FP8/INT4 weight quantization (halving/quartering weight bytes moved), continuous batching, PagedAttention/RadixAttention, and speculative decoding.
-- **Industry Production Reality:** Reasoning and agentic workloads generate long chains of tokens, shifting total cost from prefill (TTFT) to decode (throughput & inter-token latency); without KV compression and paging, HBM fills up at small batch sizes and GPU FLOP utilization collapses below 5%.
-- **Gap Diagnosis:** Teams often size inference clusters by TFLOPs when decode is actually limited by HBM bandwidth and KV-cache capacity; raising arithmetic intensity via batching, KV compression, and parallel verification is what enables serving throughput.
+- **Academia Signal:** Roofline accounting proves single-step generation sits near ~1 operation per byte for both linear layers and attention KV reads, so latency equals $(\text{weight bytes} + \text{KV bytes}) / \text{memory bandwidth}$, while draft-and-verify rejection sampling preserves exact target probabilities.
+- **Industrial Lab Signal:** Production serving stacks combine GQA or MLA (to fit larger batches in chip memory), FP8 or INT4 weight rounding (halving or quartering weight bytes moved), continuous batching, PagedAttention or RadixAttention, and draft-and-verify decoding.
+- **Industry Production Reality:** Reasoning workloads generate long chains of text pieces, shifting total serving cost from prompt reading to step-by-step generation; without KV compression and paged memory, chip memory fills at tiny batch sizes and GPU math utilization drops below 5%.
+- **Gap Diagnosis:** Teams often size serving clusters by peak math speed when generation is actually limited by off-chip memory bandwidth and KV-cache capacity; raising math density through batching, KV compression, and parallel verification is what drives serving throughput.
 
 ---
 
 ## 3. Observable Disproof Test
 
-Measure H100 tokens/second during autoregressive decode at batch size $B=1$ vs. $B=256$ (with matched sequence length) and compare against $B=1$ with 4-step speculative decoding (acceptance rate $\alpha \ge 0.7$). If $B=1$ decode achieved near-peak H100 FLOPs utilization or if speculative parallel verification took $4\times$ longer than 1-token decode, the memory-bandwidth-bound decode explanation would be falsified.
+Measure H100 text pieces per second during one-piece-at-a-time generation at batch size $B=1$ versus $B=256$ (matched sequence length) and compare against $B=1$ with 4-step draft-and-verify decoding (acceptance rate $\alpha \ge 0.7$). If $B=1$ generation achieved near-peak H100 math utilization or if 4-step parallel verification took $4\times$ longer than 1-step generation, the memory-bandwidth-bound generation explanation would be falsified.
