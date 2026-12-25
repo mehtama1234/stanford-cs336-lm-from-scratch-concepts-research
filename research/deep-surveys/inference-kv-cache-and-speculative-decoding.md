@@ -24,7 +24,7 @@ Training processes all $T$ tokens in parallel, turning linear layers into large 
 - **Academia Signal:** Roofline accounting proves single-token decode has arithmetic intensity $\approx 1$ (MLP) and $\approx 1$ (attention KV read), so latency is bounded by $\text{bytes}_{\text{weights + KV}} / \text{HBM\_bandwidth}$, while speculative rejection sampling preserves exact target probabilities.
 - **Industrial Lab Signal:** Frontier serving stacks combine GQA/MLA (to fit larger batches in HBM), FP8/INT4 weight quantization (halving/quartering weight bytes moved), continuous batching, PagedAttention/RadixAttention, and speculative decoding.
 - **Industry Production Reality:** Reasoning and agentic workloads generate long chains of tokens, shifting total cost from prefill (TTFT) to decode (throughput & inter-token latency); without KV compression and paging, HBM fills up at small batch sizes and GPU FLOP utilization collapses below 5%.
-- **Gap Diagnosis:** Teams often size inference clusters by TFLOPs when decode is actually limited by HBM bandwidth and KV-cache capacity; raising arithmetic intensity via batching, KV compression, and parallel verification is what unlocks serving throughput.
+- **Gap Diagnosis:** Teams often size inference clusters by TFLOPs when decode is actually limited by HBM bandwidth and KV-cache capacity; raising arithmetic intensity via batching, KV compression, and parallel verification is what enables serving throughput.
 
 ---
 
