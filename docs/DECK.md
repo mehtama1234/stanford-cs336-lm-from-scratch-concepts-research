@@ -23,7 +23,7 @@ Because real-world language model speed and quality are governed by memory movem
 ## Warmup-Stable-Decay Beats Fixed Cosine (`lab03`)
 - **Problem:** Classic cosine schedules lock in total step count $T$ before step 1; stopping early leaves weights under-cooled.
 - **Verified Finding:** Stopping early at step 50 against a $T=100$ cosine schedule leaves loss at $0.0540$, whereas WSD branches into a 15-step cool-down and cuts loss **1.70x** to $0.0318$ (`feedback_or_delay`).
-- **Rule:** Hold a stable plateau with WSD and pair it with logit-growth guards (QK-Norm / z-loss) for long runs.
+- **Rule:** Hold a stable plateau with WSD and pair it with score-growth guards (QK-Norm / z-loss) for long runs.
 
 ## Dual-Mode `/think` + `/no_think` Routing (`lab04`)
 - **Problem:** Always-on chain-of-thought wastes hundreds of text pieces on simple questions; template drift silently breaks serving.
