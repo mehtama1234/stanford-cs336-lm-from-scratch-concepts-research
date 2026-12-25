@@ -1,10 +1,10 @@
 {
   "files": {
-    "earlier-index.html": "883c1867ae509a65080cf038c87b209eb84b5778618f868df6cc5e2fe8aa1218",
+    "earlier-index.html": "28b5ee777ca11ae3efeacf63d7a9703f6173d2e5bf4b72e6c867d954e8a52914",
     "earlier-sources.html": "c7cbb725e0daa4a5deb1597f08910f0c5ececce6e57363f7b1f8ab448778e658",
     "experiments.html": "1473b5f6bf38d4ef8c2219cf087aa9df32720710d53f718614b5dc4ea40217a0",
-    "index.html": "e30a1a946dced783be28c3b3dc1614352a7f5d4460162ff00dedd66a693a1818",
-    "learn.html": "e4c38d471f1a5dcbd1fbc5d391a39fcb19cd54ba475b675759eae04a405cdfe1",
+    "index.html": "e50e61cd7a2609eaae970dd5e4c3f2b2416dc6edd1f938c22e8ef2191ba937ab",
+    "learn.html": "cb5a92f1836a1b2d597790a94daf901091bbffa5a5ea60c773bd78d9342f65bd",
     "packet-arithmetic-intensity-and-roofline.html": "fa987b739b4e46c6766f30b18a2c5b046c09f115fe6256a6c4218de983e0b065",
     "packet-bpe-subword-compression.html": "fb52eff8c545b2f74c821cc54f8e60b1445499f5002771fc7e90b81db90b6d97",
     "packet-chinchilla-compute-optimal-scaling.html": "da970d424fc8ff4247f1db7c491a388ed0cafa6bc1624b64ff795542893dab4b",
@@ -13,13 +13,13 @@
     "packet-sharded-parallelism-communication.html": "29fbb22929a5bf7af3766c150eebacf6bdaac5825cdb3397a57736356b27e7b5",
     "reader.css": "fdba59f5e62350ceea0e86e1e8ba8f24c681e04fae250b33034db669bc95c710",
     "site.json": "a21b9ba528a61050237316a7c67cb135212baab8299df9de16b4ae798fd68c23",
-    "sources.html": "57ed9f7bf4b940179bf725fddac126c0202bda62e485468a9d1f9fe3e6aa8084",
-    "studio.html": "84d68328aaa4abebfb85818b28ee52ab448965097097624f817e413f059a8f29",
-    "unit-1.html": "c680a2bf5110c336e70457ab26ac99da01a289befc2afc110f41f2ece9c0b70b",
-    "unit-2.html": "cb4f489705d5b6fc57e470a4262e9efc6f43bb66cf0386de04aec7073b29c8f0",
-    "unit-3.html": "ce5d964bab7f3e86d76d84539362d5717e75fb2b32352e4f3eb998c9e3cbfc56",
-    "unit-4.html": "5e85f0d55c4bfbc58232471f14b74030c1d765508ea174ddf15c6ab47a1aa03f",
-    "unit-5.html": "75b1499220f0d055f69fd100eb18d2b9340f175b21ecb4ceaa90d92dbf03f94c",
-    "unit-6.html": "246ad41a6fa27ff6e8c1f44d46bc447c1bfb37587ae91dd90ae27d4c8c573e7f"
+    "sources.html": "2bdb1d038358785c9493baf71c1bd084018ce13e9e87f87e9889b60411597ac3",
+    "studio.html": "d3510e94603376aa9ebdec84140c8a794147f4dd0f8f34b3e9cf48463c140a3e",
+    "unit-1.html": "5a74f88ade993240a6e843c3e275a1d4250caa1bc72a036cae6e029e44cbef54",
+    "unit-2.html": "9b7f823ce681fddecc1d0cc8d72e67da1cec8396da1d7e385b03d8e053a9b8a5",
+    "unit-3.html": "c7dbd88521d70ea78498e511907b4867b39c2f0a41c2df437deda82833c76960",
+    "unit-4.html": "182c78fd8734180c723a9861314220951199fa62fea0dc9b3d0d7e5adda74a36",
+    "unit-5.html": "c58e77c7719c1a67dff272bec37c1d76d544f52399c79a3780ca61b3131262f8",
+    "unit-6.html": "c1ae636a30e07aad6d651b47b4d71d3343ba998afad7316ab311f96d9e334bb5"
   }
 }

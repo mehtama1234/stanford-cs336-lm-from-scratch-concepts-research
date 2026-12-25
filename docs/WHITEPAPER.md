@@ -2,11 +2,11 @@
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
-- **Grounded Sources:** `research/deep-surveys/*.md` (8 surveys pinning `lecture_04.txt`, `lecture_05.txt`, `lecture_06.py`, `lecture_07.py`, `lecture_10.py`, and `hf-smol-training-playbook.mdx`) and `data/exports/lab-verification-results.json` (8 deterministic Python verification labs)
+- **Grounded Sources:** `research/deep-surveys/*.md` (deep-survey notes pinning `lecture_04.txt`, `lecture_05.txt`, `lecture_06.py`, `lecture_07.py`, `lecture_10.py`, and `hf-smol-training-playbook.mdx`) and `data/exports/lab-verification-results.json` (deterministic Python verification experiments)
 
 **Why do language model training runs and serving clusters stall long before reaching peak chip math speed?**
 
-Because raw arithmetic speed has outgrown memory bandwidth, cluster link speed, and noisy evaluation signals. Across all eight surveys and verification labs in this repository, real speed and capability come from matching data movement, schedule flexibility, and signal density to physical hardware and statistical limits.
+Because raw arithmetic speed has outgrown memory bandwidth, cluster link speed, and noisy evaluation signals. Across all surveys and verification experiments in this repository, real speed and capability come from matching data movement, schedule flexibility, and signal density to physical hardware and statistical limits.
 
 ---
 

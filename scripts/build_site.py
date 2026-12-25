@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the local-only Signal Desk editorial reader from Why-Ladder packets and zero-GPU lab results."""
+"""Build the local-only Signal Desk editorial reader from Why-Ladder packets and pure-Python lab results."""
 from __future__ import annotations
 
 import hashlib
@@ -301,7 +301,7 @@ def main() -> int:
       <p class="sd-lead">{esc(meta["hero_answer"])}</p>
       <div class="sd-stats">
         <div class="sd-stat"><strong>Everyday Words</strong><span>Every concept starts with a plain puzzle</span></div>
-        <div class="sd-stat"><strong>{len(limits)} Limits</strong><span>Fundamental limits behind every mechanism</span></div>
+        <div class="sd-stat"><strong>Physical Limits</strong><span>Fundamental limits behind every mechanism</span></div>
         <div class="sd-stat"><strong>Reproducible</strong><span>Deterministic local Python experiments</span></div>
         <div class="sd-stat"><strong>Source-Pinned</strong><span>Every claim tied to a hashed course file</span></div>
       </div>

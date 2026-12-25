@@ -41,7 +41,7 @@
   <div class="wrap">
     <a class="brand" href="index.html">
       <span class="brand-badge">Guide</span>
-      <span>STANFORD-CS336-LM-FROM-SCRATCH-CONCEPTS-RESEARCH</span>
+      <span>Stanford CS336 · LM from Scratch</span>
     </a>
     <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
     <nav aria-label="Primary">
@@ -104,7 +104,7 @@
 
   function render(){
     if (!PACKETS.length) {
-      list.innerHTML = '<div class="card"><span class="ghost-tag">— · No mml/*.json packets wired</span></div>';
+      list.innerHTML = '<div class="card"><span class="ghost-tag">— · No pending review items</span></div>';
       return;
     }
     const items = PACKETS.filter(p => {

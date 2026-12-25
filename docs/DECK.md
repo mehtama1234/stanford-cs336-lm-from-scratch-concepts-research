@@ -2,7 +2,7 @@
 
 - **review_status:** `draft_awaiting_meaning_review`
 - **claims_allowed:** `false`
-- **Grounded Sources:** `research/deep-surveys/*.md` (8 surveys) and `data/exports/lab-verification-results.json` (8 verification labs)
+- **Grounded Sources:** `research/deep-surveys/*.md` (deep-survey notes) and `data/exports/lab-verification-results.json` (deterministic verification experiments)
 
 **Why do teams waste millions in GPU-hours optimizing raw math counts and noisy benchmarks instead of the actual bottlenecks?**
 
